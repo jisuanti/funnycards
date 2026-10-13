@@ -4,164 +4,771 @@
 <meta charset="UTF-8" />
 <title>学好数理化 - 卡牌对战</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;color:#fff;font-family:"Microsoft YaHei","SimHei",sans-serif;}
+*{margin:0;padding:0;box-sizing:border-box;color:#fff;font-family:"Microsoft YaHei","SimHei",-apple-system,BlinkMacSystemFont,sans-serif;}
 body{background:#000;color:#e8e8e8;min-height:100vh;overflow:hidden;}
 #global-error-bar{position:fixed;top:0;left:0;right:0;background:#c0392b;color:#fff;padding:10px 16px;font-size:13px;z-index:99999;display:none;line-height:1.5;white-space:pre-wrap;max-height:40vh;overflow:auto;}
-#main-menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;background:radial-gradient(circle at 50% 40%,rgba(255,200,100,0.12),transparent 55%),linear-gradient(180deg,#1a120c,#070504);}
-.title-main{font-size:82px;font-weight:900;letter-spacing:22px;color:#f7d774;text-shadow:0 0 14px rgba(247,215,116,0.6),0 0 40px rgba(255,170,96,0.45);}
+
+/* ============================================================
+   ===================== 主菜单 ================================
+   ============================================================ */
+#main-menu{
+    position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;
+    background:
+        radial-gradient(700px circle at var(--mx, 50%) var(--my, 40%), rgba(255,200,100,0.10), transparent 60%),
+        radial-gradient(circle at 50% 40%,rgba(255,200,100,0.06),transparent 55%),
+        linear-gradient(180deg,#1a120c,#070504);
+}
+.title-main{
+    font-size:82px;font-weight:900;letter-spacing:22px;color:#f7d774;
+    text-shadow:0 0 14px rgba(247,215,116,0.6),0 0 40px rgba(255,170,96,0.45);
+    animation: titleBreath 4s ease-in-out infinite;
+}
+@keyframes titleBreath{
+    0%,100%{text-shadow:0 0 14px rgba(247,215,116,0.6),0 0 40px rgba(255,170,96,0.45);}
+    50%{text-shadow:0 0 22px rgba(247,215,116,0.9),0 0 60px rgba(255,170,96,0.65);}
+}
 .title-sub{margin-top:16px;font-size:16px;letter-spacing:10px;color:#a8966a;}
-.menu-modes{margin-top:70px;display:flex;gap:90px;}
-.mode-btn{width:220px;height:220px;transform:rotate(45deg);border-radius:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;transition:0.25s;}
-.mode-btn .inner{transform:rotate(-45deg);text-align:center;width:100%;}
-.mode-btn.local{background:linear-gradient(135deg,#ffb347,#b54a12);border:3px solid #f7d774;box-shadow:0 0 30px rgba(255,170,96,0.55),inset 0 0 24px rgba(255,255,255,0.15);}
-.mode-btn.local:hover{transform:rotate(45deg) scale(1.06);}
-.mode-btn.online{background:linear-gradient(135deg,#4aa8ff,#123a6e);border:3px solid #7cc1ff;box-shadow:0 0 30px rgba(124,193,255,0.55),inset 0 0 24px rgba(255,255,255,0.15);}
-.mode-btn.online:hover{transform:rotate(45deg) scale(1.06);}
-.mode-icon{font-size:48px;margin-bottom:10px;}
-.mode-name{font-size:22px;font-weight:bold;letter-spacing:4px;color:#fff;}
-.mode-desc{margin-top:8px;font-size:12px;color:#ffecc2;letter-spacing:2px;}
+
+.menu-modes{margin-top:70px;display:flex;gap:32px;}
+.mode-btn{
+    position:relative;
+    width:280px;height:190px;
+    border-radius:22px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;overflow:hidden;
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(40px) saturate(180%);
+    -webkit-backdrop-filter:blur(40px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.14);
+    box-shadow:0 12px 40px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.12);
+    transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.35s,border-color 0.35s,background 0.35s;
+}
+.mode-btn::before{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 0%,rgba(255,255,255,0.10),transparent 60%);
+}
+.mode-btn .inner{position:relative;z-index:1;text-align:center;width:100%;}
+
+.mode-btn.local{background:linear-gradient(135deg,rgba(255,179,71,0.18),rgba(181,74,18,0.06));}
+.mode-btn.local::after{
+    content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
+    background:linear-gradient(90deg,transparent,rgba(255,190,120,0.75),transparent);opacity:0.7;
+}
+.mode-btn.local:hover{
+    transform:translateY(-6px);
+    border-color:rgba(255,190,120,0.6);
+    background:linear-gradient(135deg,rgba(255,179,71,0.28),rgba(181,74,18,0.10));
+    box-shadow:0 22px 55px rgba(255,170,96,0.35),inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.mode-btn.online{background:linear-gradient(135deg,rgba(74,168,255,0.18),rgba(18,58,110,0.06));}
+.mode-btn.online::after{
+    content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
+    background:linear-gradient(90deg,transparent,rgba(124,193,255,0.75),transparent);opacity:0.7;
+}
+.mode-btn.online:hover{
+    transform:translateY(-6px);
+    border-color:rgba(124,193,255,0.6);
+    background:linear-gradient(135deg,rgba(74,168,255,0.28),rgba(18,58,110,0.10));
+    box-shadow:0 22px 55px rgba(124,193,255,0.35),inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.mode-btn:active{transform:translateY(-2px) scale(0.99);}
+.mode-icon{font-size:52px;margin-bottom:14px;line-height:1;filter:drop-shadow(0 4px 14px rgba(255,200,120,0.35));}
+.mode-name{font-size:22px;font-weight:600;letter-spacing:6px;color:#fff;}
+.mode-desc{margin-top:10px;font-size:12px;color:rgba(232,217,184,0.65);letter-spacing:4px;}
+
+.glass-credits-btn{
+    position:absolute;bottom:38px;left:50%;transform:translateX(-50%);
+    padding:11px 40px;
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(24px) saturate(180%);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:14px;
+    color:rgba(247,215,116,0.85);
+    font-size:12px;letter-spacing:8px;text-indent:8px;
+    cursor:pointer;transition:all 0.25s;z-index:205;
+    box-shadow:0 8px 24px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.10);
+    font-family:inherit;
+}
+.glass-credits-btn:hover{
+    background:rgba(247,215,116,0.12);
+    border-color:rgba(247,215,116,0.45);
+    color:#f7d774;
+    box-shadow:0 12px 30px rgba(247,215,116,0.25),inset 0 1px 0 rgba(255,255,255,0.15);
+    transform:translateX(-50%) translateY(-2px);
+}
+.glass-credits-btn:active{transform:translateX(-50%) scale(0.97);}
+
+/* ============================================================
+   ============ iOS 玻璃拟态弹窗统一风格 ======================
+   ============================================================ */
+.ios-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(0,0,0,0.35);
+    backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+    z-index:400;padding:20px;}
+.ios-modal.show{display:flex;animation:iosFadeIn 0.22s ease-out;}
+@keyframes iosFadeIn{from{opacity:0}to{opacity:1}}
+.ios-modal-box{position:relative;width:min(92vw,520px);max-height:82vh;
+    background:rgba(38,32,26,0.62);
+    backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:22px;
+    box-shadow:
+        0 24px 70px rgba(0,0,0,0.55),
+        0 2px 10px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        inset 0 -1px 0 rgba(0,0,0,0.25);
+    color:#e8d9b8;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    padding:26px 24px 22px;
+    animation:iosPopIn 0.28s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes iosPopIn{from{opacity:0;transform:scale(0.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.ios-modal-box::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:22px;
+    background-image:radial-gradient(circle at 50% 0%,rgba(255,220,150,0.08),transparent 55%),
+                     linear-gradient(180deg,rgba(255,255,255,0.04),transparent 40%);}
+.ios-modal-box h2,
+.ios-modal-box h3{color:#f7d774;text-shadow:0 0 14px rgba(247,215,116,0.45);position:relative;z-index:1;}
+.ios-modal-box h2{font-size:24px;letter-spacing:8px;text-align:center;margin-bottom:18px;font-weight:700;}
+.ios-modal-box h3{font-size:19px;letter-spacing:5px;text-align:center;margin-bottom:12px;font-weight:600;}
+.ios-modal-box p{position:relative;z-index:1;font-size:13px;color:#e8d9b8;line-height:1.7;letter-spacing:1px;}
+
+.ios-btn{padding:11px 24px;
+    background:rgba(255,255,255,0.09);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:14px;
+    color:#f7d774;font-size:13px;letter-spacing:2px;
+    cursor:pointer;transition:all 0.2s;
+    box-shadow:0 2px 8px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.08);
+    font-family:inherit;}
+.ios-btn:hover{background:rgba(255,255,255,0.16);border-color:rgba(247,215,116,0.5);box-shadow:0 4px 14px rgba(247,215,116,0.3),inset 0 1px 0 rgba(255,255,255,0.12);transform:translateY(-1px);}
+.ios-btn:active{transform:scale(0.97);}
+.ios-btn.primary{background:rgba(247,215,116,0.18);border-color:rgba(247,215,116,0.5);color:#fff7d6;font-weight:bold;}
+.ios-btn.primary:hover{background:rgba(247,215,116,0.28);}
+
+.ios-modal-content{position:relative;z-index:1;flex:1;overflow-y:auto;padding-right:4px;}
+.ios-modal-content::-webkit-scrollbar{width:4px;}
+.ios-modal-content::-webkit-scrollbar-thumb{background:rgba(247,215,116,0.35);border-radius:2px;}
+
+.ios-modal-actions{margin-top:20px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;position:relative;z-index:1;}
+
+.ios-close{position:absolute;top:14px;left:16px;width:30px;height:30px;border-radius:50%;
+    background:rgba(255,255,255,0.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.18);color:#f7d774;font-size:16px;line-height:1;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:0.2s;z-index:2;}
+.ios-close:hover{background:rgba(255,100,100,0.3);border-color:#ff9a9a;color:#fff;}
+
+.credits-row{display:flex;align-items:baseline;gap:14px;padding:9px 6px;font-size:13px;border-bottom:1px dashed rgba(247,215,116,0.12);}
+.credits-row:last-child{border-bottom:none;}
+.credits-row b{flex:0 0 140px;color:#f7d774;letter-spacing:2px;font-weight:normal;text-align:right;text-shadow:0 0 8px rgba(247,215,116,0.35);}
+.credits-row span{flex:1;color:#e8d9b8;letter-spacing:1px;}
+
+.ios-option{display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:8px 0;
+    background:rgba(255,255,255,0.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.14);border-radius:14px;
+    cursor:pointer;transition:all 0.2s;
+    box-shadow:0 2px 8px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.06);}
+.ios-option:hover{background:rgba(247,215,116,0.14);border-color:rgba(247,215,116,0.5);transform:translateY(-2px);box-shadow:0 6px 18px rgba(247,215,116,0.25);}
+.ios-option.info{opacity:0.65;cursor:default;}
+.ios-option.info:hover{transform:none;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.14);}
+.ios-option .bn{color:#ffe27a;font-weight:bold;font-size:14px;letter-spacing:2px;}
+.ios-option .bd{font-size:12px;color:#c7b48a;line-height:1.5;}
+
+.ios-options-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.ios-options-grid .ios-option{flex:1 1 180px;max-width:220px;text-align:center;}
+
+/* ============================================================
+   ========================= Toast ============================
+   ============================================================ */
+#toast-container{
+    position:fixed;top:24px;right:24px;z-index:9998;
+    display:flex;flex-direction:column;gap:10px;
+    pointer-events:none;
+    max-width:min(90vw,400px);
+}
+.ios-toast{
+    padding:13px 22px;
+    background:rgba(38,32,26,0.72);
+    backdrop-filter:blur(30px) saturate(180%);
+    -webkit-backdrop-filter:blur(30px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:14px;
+    color:#e8d9b8;
+    font-size:13px;
+    letter-spacing:1px;
+    box-shadow:0 12px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.10);
+    opacity:0;transform:translateX(40px) scale(0.96);
+    transition:all 0.32s cubic-bezier(0.34,1.56,0.64,1);
+    text-align:center;
+    pointer-events:auto;
+    line-height:1.5;
+}
+.ios-toast.show{opacity:1;transform:translateX(0) scale(1);}
+.ios-toast.success{border-color:rgba(124,255,154,0.4);color:#c7ffd5;}
+.ios-toast.error{border-color:rgba(255,150,150,0.4);color:#ffc7c7;}
+.ios-toast.warn{border-color:rgba(255,200,100,0.4);color:#ffe3a5;}
+
+/* ============================================================
+   ======================= 对局界面 ==========================
+   ============================================================ */
 #game-screen{display:none;width:100vw;height:100vh;position:relative;overflow:hidden;}
-.game-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,220,150,0.05),transparent 60%),linear-gradient(180deg,#2a1f14,#120c08);}
-.table-surface{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:1280px;height:680px;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(120,72,30,0.35) 0 2px,rgba(60,30,10,0.35) 2px 7px),linear-gradient(180deg,#4a2e16,#2a1808);border:4px solid #6a4a22;box-shadow:0 0 60px rgba(0,0,0,0.9),inset 0 0 60px rgba(0,0,0,0.7);z-index:1;}
-.table-inner{position:absolute;inset:18px;border-radius:14px;background:repeating-linear-gradient(45deg,rgba(255,220,150,0.04) 0 2px,transparent 2px 16px),linear-gradient(180deg,#3a2412,#1e1208);border:2px solid #5a3a1a;box-shadow:inset 0 0 40px rgba(0,0,0,0.7);}
-.top-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;background:rgba(0,0,0,0.55);border:1px solid #6a4a22;border-radius:8px;padding:6px 14px;z-index:10;font-size:13px;color:#e8d9b8;}
-.top-bar .title{font-size:16px;font-weight:bold;color:#f7d774;letter-spacing:4px;}
-.top-bar button{background:#3a2e1c;border:1px solid #f7d774;color:#f7d774;padding:2px 10px;border-radius:3px;cursor:pointer;}
+.game-bg{position:absolute;inset:0;
+    background:
+        radial-gradient(circle at 50% 45%,rgba(255,220,150,0.05),transparent 60%),
+        linear-gradient(180deg,#2a1f14,#120c08);
+    animation: bgBreath 12s ease-in-out infinite;
+}
+@keyframes bgBreath{
+    0%,100%{background-position:0% 0%;}
+    50%{background-position:100% 100%;}
+}
+.table-surface{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:1280px;height:680px;border-radius:22px;
+    background:
+        repeating-linear-gradient(90deg,rgba(120,72,30,0.35) 0 2px,rgba(60,30,10,0.35) 2px 7px),
+        linear-gradient(180deg,#5a3a1e,#2a1808);
+    border:4px solid #6a4a22;
+    box-shadow:
+        0 0 80px rgba(0,0,0,0.95),
+        inset 0 0 80px rgba(0,0,0,0.8),
+        inset 0 2px 0 rgba(255,200,120,0.15),
+        inset 0 -2px 0 rgba(0,0,0,0.6);
+    z-index:1;
+}
+.table-inner{
+    position:absolute;inset:18px;border-radius:16px;
+    background:
+        repeating-linear-gradient(45deg,rgba(255,220,150,0.03) 0 2px,transparent 2px 16px),
+        radial-gradient(ellipse at 50% 50%, rgba(255,200,120,0.05), transparent 70%),
+        linear-gradient(180deg,#3a2412,#1e1208);
+    border:2px solid #5a3a1a;
+    box-shadow:inset 0 0 60px rgba(0,0,0,0.75);
+}
+.table-inner::before{
+    content:'';position:absolute;inset:0;border-radius:16px;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,0.35) 100%);
+}
+
+.top-bar{
+    position:absolute;top:10px;left:50%;transform:translateX(-50%);
+    display:flex;gap:18px;align-items:center;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(24px) saturate(180%);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);
+    border:1px solid rgba(255,215,116,0.18);
+    border-radius:14px;padding:9px 18px;
+    z-index:10;font-size:13px;color:#e8d9b8;
+    box-shadow:
+        0 8px 24px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.top-bar .title{font-size:16px;font-weight:bold;color:#f7d774;letter-spacing:4px;text-shadow:0 0 12px rgba(247,215,116,0.5);}
+.top-bar button{
+    background:rgba(255,255,255,0.07);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(247,215,116,0.30);
+    color:rgba(247,215,116,0.9);
+    padding:5px 14px;border-radius:10px;cursor:pointer;
+    font-size:12px;letter-spacing:2px;font-family:inherit;
+    transition:all 0.2s;
+}
+.top-bar button:hover{
+    background:rgba(247,215,116,0.15);
+    border-color:rgba(247,215,116,0.6);
+    color:#f7d774;
+    box-shadow:0 0 16px rgba(247,215,116,0.30);
+}
+.top-bar button:active{transform:scale(0.96);}
+
 .left-panel{position:absolute;left:12px;top:70px;width:180px;max-height:calc(100vh - 210px);z-index:9;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:2px;}
 .left-panel::-webkit-scrollbar{width:4px;}
 .left-panel::-webkit-scrollbar-thumb{background:#6a4a22;border-radius:2px;}
-.info-block{background:rgba(0,0,0,0.55);border:1px solid #6a4a22;border-radius:8px;padding:8px 10px;flex-shrink:0;}
+.info-block{
+    background:rgba(0,0,0,0.55);
+    border:1px solid rgba(106,74,34,0.8);
+    border-radius:10px;padding:8px 10px;flex-shrink:0;
+    box-shadow:inset 0 1px 0 rgba(255,215,116,0.06);
+    transition:box-shadow 0.3s, border-color 0.3s;
+}
+.info-block:hover{
+    border-color:rgba(247,215,116,0.4);
+    box-shadow:inset 0 1px 0 rgba(255,215,116,0.12), 0 0 18px rgba(247,215,116,0.15);
+}
 .side-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;border-bottom:1px solid #3a2e1c;padding-bottom:6px;}
 .side-label{color:#f7d774;font-weight:bold;font-size:14px;letter-spacing:2px;}
 .info-row{display:flex;justify-content:space-between;align-items:center;margin:4px 0;}
 .info-row .info-label{font-size:11px;color:#a8966a;letter-spacing:1px;}
 .info-row .info-value{font-size:13px;color:#f7d774;font-weight:bold;}
 .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #f7d774;background:radial-gradient(circle,#4a3a24,#1a1410);color:#f7d774;flex-shrink:0;}
-.enemy-avatar{border-color:#ff7b7b;}
-.player-avatar{border-color:#7cc1ff;}
-#my-deck-wrap.deck-warn{color:#ff9a9a;}
+.enemy-avatar{border-color:#ff7b7b;animation:avatarPulseRed 2.4s ease-in-out infinite;}
+.player-avatar{border-color:#7cc1ff;animation:avatarPulseBlue 2.4s ease-in-out infinite;}
+@keyframes avatarPulseRed{
+    0%,100%{box-shadow:0 0 0 rgba(255,123,123,0);}
+    50%{box-shadow:0 0 12px rgba(255,123,123,0.7);}
+}
+@keyframes avatarPulseBlue{
+    0%,100%{box-shadow:0 0 0 rgba(124,193,255,0);}
+    50%{box-shadow:0 0 12px rgba(124,193,255,0.7);}
+}
+#my-deck-wrap.deck-warn{color:#ff9a9a;animation:warnBlink 1s ease-in-out infinite;}
+@keyframes warnBlink{0%,100%{opacity:1}50%{opacity:0.5}}
+
 .enemy-area{position:absolute;top:70px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;z-index:8;}
 .enemy-hand{display:flex;gap:4px;}
-.enemy-card-back{width:40px;height:56px;border-radius:5px;background:repeating-linear-gradient(45deg,#3a2e1c 0 4px,#1a1410 4px 10px);border:1px solid #6a5a32;box-shadow:0 2px 6px rgba(0,0,0,0.6);}
-.battle-grid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(64vw,520px);height:min(56vh,520px);display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:3px;padding:10px;background:rgba(0,0,0,0.3);border:1px solid #6a4a22;border-radius:12px;box-shadow:inset 0 0 20px rgba(0,0,0,0.5);z-index:3;}
-.cell{background:linear-gradient(135deg,rgba(255,220,150,0.05),rgba(0,0,0,0.35));border:1px solid #6a4a22;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:0.15s;}
-.cell:hover{border-color:#f7d774;box-shadow:0 0 8px rgba(247,215,116,0.35);}
-.cell.deployable{background:rgba(90,200,120,0.18);border:2px dashed #7cff9a;box-shadow:0 0 14px rgba(124,255,154,0.45);}
-.cell.targetable{background:rgba(220,80,80,0.18);border:2px dashed #ff7b7b;box-shadow:0 0 14px rgba(255,123,123,0.45);}
-.cell.fire{background-color:rgba(255,90,40,0.35);border-color:#ff6428;}
+.enemy-card-back{
+    width:40px;height:56px;border-radius:5px;
+    background:
+        repeating-linear-gradient(45deg,#3a2e1c 0 4px,#1a1410 4px 10px),
+        radial-gradient(circle at 50% 30%, rgba(255,200,120,0.1), transparent 60%);
+    border:1px solid #6a5a32;
+    box-shadow:0 2px 6px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,220,150,0.12);
+    transition:transform 0.3s;
+}
+.enemy-card-back:hover{transform:translateY(-3px);}
+
+.battle-grid{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:min(64vw,520px);height:min(56vh,520px);
+    display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);
+    gap:3px;padding:10px;
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255,215,116,0.06), transparent 70%),
+        rgba(0,0,0,0.35);
+    border:1px solid rgba(247,215,116,0.2);
+    border-radius:14px;
+    box-shadow:
+        inset 0 0 30px rgba(0,0,0,0.6),
+        0 0 30px rgba(247,215,116,0.06);
+    z-index:3;
+}
+.cell{
+    background:linear-gradient(135deg,rgba(255,220,150,0.05),rgba(0,0,0,0.35));
+    border:1px solid rgba(106,74,34,0.8);
+    border-radius:5px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;position:relative;transition:0.18s;
+}
+.cell:hover{
+    border-color:#f7d774;
+    box-shadow:0 0 10px rgba(247,215,116,0.4),inset 0 0 8px rgba(247,215,116,0.1);
+    transform:scale(1.04);
+    z-index:2;
+}
+.cell.deployable{
+    background:rgba(90,200,120,0.18);
+    border:2px dashed #7cff9a;
+    box-shadow:0 0 14px rgba(124,255,154,0.45);
+    animation: deployPulse 1.2s ease-in-out infinite;
+}
+@keyframes deployPulse{
+    0%,100%{box-shadow:0 0 14px rgba(124,255,154,0.45);border-color:rgba(124,255,154,0.9);}
+    50%{box-shadow:0 0 26px rgba(124,255,154,0.85);border-color:rgba(124,255,154,1);}
+}
+.cell.targetable{
+    background:rgba(220,80,80,0.18);
+    border:2px dashed #ff7b7b;
+    box-shadow:0 0 14px rgba(255,123,123,0.45);
+    animation: targetPulse 1.2s ease-in-out infinite;
+}
+@keyframes targetPulse{
+    0%,100%{box-shadow:0 0 14px rgba(255,123,123,0.45);border-color:rgba(255,123,123,0.9);}
+    50%{box-shadow:0 0 26px rgba(255,123,123,0.85);border-color:rgba(255,123,123,1);}
+}
+.cell.fire{background-color:rgba(255,90,40,0.35);border-color:#ff6428;animation: firePulse 0.8s ease-in-out infinite;}
+@keyframes firePulse{
+    0%,100%{box-shadow:inset 0 0 10px rgba(255,100,40,0.5);}
+    50%{box-shadow:inset 0 0 22px rgba(255,140,60,0.9);}
+}
 .cell.poison{background:rgba(80,30,90,0.3);}
 .cell.radiate{background:rgba(120,255,120,0.18);border-color:#7cff9a;}
 .cell.water{background:rgba(80,140,220,0.25);border-color:#7cc1ff;}
-.cell.selected-unit{outline:2px solid #ffdd44;box-shadow:0 0 12px rgba(255,221,68,0.6);}
-.cell.selected-hq{outline:2px solid #7cc1ff;box-shadow:0 0 16px rgba(124,193,255,0.7);}
-.hq{width:82%;height:82%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:11px;box-shadow:0 0 12px rgba(0,0,0,0.7);}
-.hq.player{background:radial-gradient(circle,#4fa3ff,#12346e);color:#fff;border:2px solid #7cc1ff;}
-.hq.enemy{background:radial-gradient(circle,#ff6a6a,#6e1212);color:#fff;border:2px solid #ff9090;}
-.unit{width:84%;height:84%;border-radius:4px;background:linear-gradient(180deg,#3b2a18,#1c140a);border:1px solid #f1d68a;color:#f1d68a;font-size:9px;text-align:center;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(241,214,138,0.25);}
-.unit.stun{opacity:0.45;border:2px solid #44aaff;}
+.cell.selected-unit{outline:2px solid #ffdd44;box-shadow:0 0 14px rgba(255,221,68,0.7);animation: selectGlow 1.4s ease-in-out infinite;}
+.cell.selected-hq{outline:2px solid #7cc1ff;box-shadow:0 0 20px rgba(124,193,255,0.8);animation: selectGlow 1.4s ease-in-out infinite;}
+@keyframes selectGlow{
+    0%,100%{box-shadow:0 0 14px rgba(255,221,68,0.6);}
+    50%{box-shadow:0 0 26px rgba(255,221,68,1);}
+}
+.hq{
+    width:82%;height:82%;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:bold;font-size:11px;
+    box-shadow:0 0 12px rgba(0,0,0,0.7);
+    position:relative;
+}
+.hq.player{
+    background:radial-gradient(circle,#4fa3ff,#12346e);
+    color:#fff;border:2px solid #7cc1ff;
+    animation: hqPulseBlue 2.2s ease-in-out infinite;
+}
+.hq.enemy{
+    background:radial-gradient(circle,#ff6a6a,#6e1212);
+    color:#fff;border:2px solid #ff9090;
+    animation: hqPulseRed 2.2s ease-in-out infinite;
+}
+@keyframes hqPulseBlue{
+    0%,100%{box-shadow:0 0 12px rgba(124,193,255,0.4),0 0 0 0 rgba(124,193,255,0.5);}
+    50%{box-shadow:0 0 22px rgba(124,193,255,0.9),0 0 0 10px rgba(124,193,255,0);}
+}
+@keyframes hqPulseRed{
+    0%,100%{box-shadow:0 0 12px rgba(255,144,144,0.4),0 0 0 0 rgba(255,144,144,0.5);}
+    50%{box-shadow:0 0 22px rgba(255,144,144,0.9),0 0 0 10px rgba(255,144,144,0);}
+}
+.unit{
+    width:88%;height:88%;border-radius:6px;
+    background:linear-gradient(160deg,#3b2a18,#1c140a);
+    border:1px solid #f1d68a;
+    color:#f1d68a;font-size:9px;text-align:center;padding:1px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:
+        inset 0 1px 0 rgba(255,220,150,0.15),
+        0 2px 8px rgba(0,0,0,0.6),
+        0 0 10px rgba(241,214,138,0.25);
+    position:relative;overflow:hidden;
+    transition:transform 0.2s, box-shadow 0.2s;
+}
+.unit::before{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 0%, rgba(255,220,150,0.18), transparent 65%);
+}
+.unit:hover{transform:scale(1.06);box-shadow:0 0 16px rgba(241,214,138,0.55);}
+.unit.stun{opacity:0.5;border:2px solid #44aaff;}
 .unit.suppress{border:2px solid #ff8800;}
 .unit.attacked{opacity:0.85;border:1px dashed #ff9a9a;}
-.forced-slot-wrap{position:absolute;left:200px;bottom:130px;width:140px;z-index:14;background:rgba(0,0,0,0.45);border:1px solid #6a4a22;border-radius:8px;padding:8px;}
+.unit .unit-name{font-weight:bold;line-height:1.05;overflow:hidden;max-width:100%;}
+.unit .unit-stats{display:flex;gap:3px;font-size:8px;font-weight:bold;margin-top:1px;opacity:0.95;}
+.unit .unit-atk{color:#ff9a9a;}
+.unit .unit-def{color:#9cffb0;}
+
+/* 单位动画 */
+.unit.deploy-anim{animation: deployScale 0.45s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes deployScale{
+    0%{transform:scale(0) rotate(-15deg);opacity:0;}
+    60%{transform:scale(1.15) rotate(3deg);opacity:1;}
+    100%{transform:scale(1) rotate(0);opacity:1;}
+}
+.unit.attacking{animation: attackShake 0.32s ease-in-out;}
+@keyframes attackShake{
+    0%,100%{transform:translate(0,0);}
+    25%{transform:translate(2px,-2px);}
+    50%{transform:translate(-2px,2px);}
+    75%{transform:translate(2px,2px);}
+}
+.unit.hit{animation: hitFlash 0.4s ease-out;}
+@keyframes hitFlash{
+    0%{background:#ff5555;box-shadow:0 0 22px #ff3333;transform:scale(1.08);}
+    100%{background:linear-gradient(160deg,#3b2a18,#1c140a);transform:scale(1);}
+}
+.hq.hit{animation: hqHit 0.5s ease-out;}
+@keyframes hqHit{
+    0%{filter:brightness(2.5) saturate(0);transform:scale(1.15);}
+    100%{filter:brightness(1) saturate(1);transform:scale(1);}
+}
+.unit.heal{animation: healGlow 0.6s ease-out;}
+@keyframes healGlow{
+    0%{box-shadow:0 0 0 rgba(124,255,154,0);}
+    50%{box-shadow:0 0 26px rgba(124,255,154,1);}
+    100%{box-shadow:0 0 10px rgba(241,214,138,0.25);}
+}
+
+/* 伤害飘字 */
+.dmg-float{
+    position:absolute;font-weight:bold;font-size:14px;
+    color:#ff5555;text-shadow:0 0 8px rgba(255,80,80,0.9),0 2px 4px rgba(0,0,0,0.8);
+    pointer-events:none;z-index:20;
+    animation: dmgFloat 0.9s ease-out forwards;
+}
+.dmg-float.heal{color:#7cff9a;text-shadow:0 0 8px rgba(124,255,154,0.9),0 2px 4px rgba(0,0,0,0.8);}
+@keyframes dmgFloat{
+    0%{transform:translate(-50%,0) scale(0.6);opacity:0;}
+    20%{transform:translate(-50%,-8px) scale(1.2);opacity:1;}
+    100%{transform:translate(-50%,-36px) scale(1);opacity:0;}
+}
+
+.forced-slot-wrap{
+    position:absolute;left:200px;bottom:130px;width:150px;z-index:14;
+    background:rgba(0,0,0,0.5);
+    border:1px solid rgba(247,215,116,0.25);
+    border-radius:10px;padding:8px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,215,116,0.08);
+}
 .slot-title{font-size:12px;color:#ffe27a;letter-spacing:2px;margin-bottom:6px;}
 .forced-slots{display:flex;gap:8px;}
-.slot-card{width:60px;height:84px;border:1px dashed #998248;border-radius:6px;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#a8966a;font-size:11px;cursor:pointer;text-align:center;padding:2px;}
-.slot-card.filled{background:linear-gradient(180deg,#3b2a18,#1c140a);color:#f1d68a;border:1px solid #f1d68a;}
-.btn-end{position:absolute;right:12px;bottom:14px;background:linear-gradient(180deg,#8a6d3b,#4a3a24);border:1px solid #f1d68a;color:#fff7d6;padding:10px 22px;border-radius:4px;cursor:pointer;letter-spacing:2px;font-size:14px;z-index:25;}
-.btn-end:hover{background:linear-gradient(180deg,#a58548,#5a4a32);}
-.hand-wrap{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);height:120px;z-index:15;}
-.hand-area{height:100%;display:flex;align-items:flex-end;gap:10px;padding-bottom:10px;}
-.card{width:90px;height:110px;background:radial-gradient(circle at 50% 20%,rgba(255,220,150,0.12),transparent 40%),linear-gradient(180deg,#343c48,#1c222b);border:2px solid #707c8e;border-radius:10px;padding:6px;cursor:pointer;position:relative;box-shadow:0 10px 20px rgba(0,0,0,0.7),inset 0 0 10px rgba(180,200,230,0.08);transition:transform 0.25s,box-shadow 0.25s,height 0.25s;transform-origin:bottom center;flex-shrink:0;}
+.slot-card{
+    width:62px;height:86px;border:1px dashed #998248;border-radius:6px;
+    background:rgba(0,0,0,0.45);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    color:#a8966a;font-size:11px;cursor:pointer;text-align:center;padding:3px;
+    transition:all 0.22s;
+}
+.slot-card:hover{border-color:rgba(255,215,116,0.7);box-shadow:0 0 14px rgba(255,215,116,0.35);}
+.slot-card.filled{
+    background:linear-gradient(180deg,#3b2a18,#1c140a);
+    color:#f1d68a;border:1px solid #f1d68a;
+    box-shadow:0 0 12px rgba(241,214,138,0.35),inset 0 1px 0 rgba(255,220,150,0.15);
+    animation: slotGlow 2s ease-in-out infinite;
+}
+@keyframes slotGlow{
+    0%,100%{box-shadow:0 0 12px rgba(241,214,138,0.35);}
+    50%{box-shadow:0 0 20px rgba(241,214,138,0.75);}
+}
+.slot-card.filled:hover{transform:translateY(-2px);}
+
+.btn-end{
+    position:absolute;right:14px;bottom:16px;
+    background:rgba(247,215,116,0.14);
+    backdrop-filter:blur(28px) saturate(180%);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);
+    border:1px solid rgba(247,215,116,0.55);
+    color:#fff7d6;
+    padding:13px 30px;border-radius:14px;cursor:pointer;
+    letter-spacing:4px;font-size:14px;font-weight:600;
+    z-index:25;font-family:inherit;
+    box-shadow:0 10px 28px rgba(247,215,116,0.22),inset 0 1px 0 rgba(255,255,255,0.15);
+    transition:all 0.22s;
+}
+.btn-end:hover{
+    background:rgba(247,215,116,0.26);
+    transform:translateY(-2px);
+    box-shadow:0 16px 36px rgba(247,215,116,0.40),inset 0 1px 0 rgba(255,255,255,0.20);
+}
+.btn-end:active{transform:translateY(0) scale(0.97);}
+
+/* 手牌区 —— 底部，卡牌向上弹出，注意避免遮挡棋盘 */
+.hand-wrap{
+    position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+    height:120px;z-index:15;
+    overflow:visible;
+    pointer-events:none;
+}
+.hand-area{
+    height:100%;display:flex;align-items:flex-end;gap:10px;padding-bottom:10px;
+    pointer-events:auto;
+}
+.card{
+    width:90px;height:110px;
+    background:radial-gradient(circle at 50% 20%,rgba(255,220,150,0.12),transparent 40%),
+               linear-gradient(180deg,#343c48,#1c222b);
+    border:2px solid #707c8e;
+    border-radius:10px;padding:6px;cursor:pointer;position:relative;
+    box-shadow:0 10px 20px rgba(0,0,0,0.7),inset 0 0 10px rgba(180,200,230,0.08);
+    transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),
+               box-shadow 0.3s,
+               border-color 0.3s;
+    transform-origin:bottom center;
+    flex-shrink:0;
+}
 .card.rarity-铁{border-color:#888;}
 .card.rarity-铜{border-color:#cd7f32;}
 .card.rarity-银{border-color:#c0c0c0;}
-.card.rarity-金{border-color:#ffd700;}
-.card:hover{transform:translateY(-6px);box-shadow:0 14px 24px rgba(160,180,210,0.2);z-index:30;}
-.card.selected{height:170px;transform:translateY(-60px);border-color:#c2d4f0;box-shadow:0 0 22px rgba(180,200,230,0.6);z-index:31;}
+.card.rarity-金{border-color:#ffd700;box-shadow:0 10px 20px rgba(0,0,0,0.7),inset 0 0 10px rgba(255,215,0,0.15),0 0 20px rgba(255,215,0,0.2);}
+
+.card:hover{
+    transform:translateY(-12px) scale(1.06);
+    box-shadow:0 16px 28px rgba(160,180,210,0.3);
+    z-index:30;
+}
+.card.selected{
+    /* 关键修复：选中时只略微上移，避免遮挡棋盘 */
+    transform:translateY(-14px) scale(1.08);
+    border-color:#c2d4f0;
+    box-shadow:0 0 22px rgba(180,200,230,0.6),0 0 60px rgba(180,200,230,0.3);
+    z-index:31;
+    animation: cardSelectGlow 1.6s ease-in-out infinite;
+}
+@keyframes cardSelectGlow{
+    0%,100%{box-shadow:0 0 22px rgba(180,200,230,0.6),0 0 60px rgba(180,200,230,0.3);}
+    50%{box-shadow:0 0 30px rgba(180,200,230,0.9),0 0 80px rgba(180,200,230,0.5);}
+}
 .card.combo{box-shadow:0 0 12px rgba(124,255,154,0.7);border-color:#7cff9a;}
-.card-cost{position:absolute;top:-10px;left:-10px;width:30px;height:30px;background:radial-gradient(circle,#b8c8e0,#44546e);border:2px solid #c2d4f0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#1c222b;font-size:14px;}
-.card-icon{height:64px;border-radius:6px;background:#222831;border:1px solid #444c58;display:flex;align-items:center;justify-content:center;font-size:34px;color:#c2d4f0;}
+.card-cost{
+    position:absolute;top:-10px;left:-10px;width:30px;height:30px;
+    background:radial-gradient(circle,#b8c8e0,#44546e);
+    border:2px solid #c2d4f0;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:bold;color:#1c222b;font-size:14px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.6);
+}
+.card-icon{
+    height:64px;border-radius:6px;
+    background:rgba(20,24,32,0.9);
+    border:1px solid rgba(120,140,170,0.35);
+    display:flex;align-items:center;justify-content:center;
+    color:#c2d4f0;padding:8px;
+    background-image:radial-gradient(circle at 50% 30%,rgba(120,160,220,0.08),transparent 60%);
+}
+.card-icon svg{width:100%;height:100%;max-width:48px;max-height:48px;}
 .card-name{font-size:12px;color:#dee5f0;text-align:center;margin-top:4px;font-weight:bold;letter-spacing:1px;}
 .card-type{font-size:10px;text-align:center;color:#a0abc0;margin-top:2px;}
 .card-vol{position:absolute;bottom:2px;right:4px;font-size:10px;color:#ff9a9a;}
 .card-combo{position:absolute;top:2px;right:2px;font-size:10px;color:#7cff9a;}
 .card-water{position:absolute;bottom:2px;left:4px;font-size:10px;color:#7cc7ff;}
-.card-discard{position:absolute;top:14px;right:2px;font-size:14px;line-height:1;padding:3px 4px;cursor:pointer;opacity:0.8;border-radius:4px;background:rgba(0,0,0,0.35);z-index:5;}
-.card-discard:hover{opacity:1;background:rgba(255,120,120,0.4);}
-.card.drop-target{box-shadow:0 0 18px rgba(124,255,154,0.95);border-color:#7cff9a;transform:translateY(-8px);}
+.card-discard{
+    position:absolute;top:14px;right:2px;font-size:14px;line-height:1;
+    padding:3px 4px;cursor:pointer;opacity:0.8;border-radius:4px;
+    background:rgba(0,0,0,0.35);z-index:5;
+    transition:all 0.2s;
+}
+.card-discard:hover{opacity:1;background:rgba(255,120,120,0.4);transform:scale(1.15);}
+.card.drop-target{box-shadow:0 0 20px rgba(124,255,154,0.95);border-color:#7cff9a;transform:translateY(-14px) scale(1.06);}
 .card.dragging{opacity:0.6;}
-#choice-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);z-index:420;}
-#choice-modal.show{display:flex;}
-.choice-box{background:linear-gradient(180deg,#2a1a0c,#140a04);border:2px solid #f7d774;border-radius:14px;padding:22px;text-align:center;max-width:680px;box-shadow:0 0 40px rgba(247,215,116,0.35);}
-.choice-box h3{color:#f7d774;letter-spacing:4px;margin-bottom:10px;}
-.choice-box .choice-desc{font-size:12px;color:#c7b48a;margin-bottom:14px;line-height:1.6;}
-.choice-list{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
-.choice-buttons{margin-top:16px;}
-.choice-buttons button{padding:8px 22px;background:linear-gradient(180deg,#8a6d3b,#4a3a24);border:1px solid #f1d68a;color:#fff7d6;border-radius:4px;cursor:pointer;letter-spacing:2px;font-size:13px;}
+
+/* 卡牌打出动画 */
+.card.played{animation: cardPlay 0.4s ease-out forwards;}
+@keyframes cardPlay{
+    0%{transform:translateY(-14px) scale(1.08);opacity:1;}
+    100%{transform:translateY(-80px) scale(0.6);opacity:0;}
+}
+
 .ui-side-panel{position:absolute;right:12px;top:70px;width:230px;z-index:12;display:flex;flex-direction:column;gap:8px;}
-.mode-tip{background:rgba(0,0,0,0.55);border:1px solid #3a2e1c;border-radius:6px;padding:8px 12px;font-size:12px;color:#ffe27a;}
-.log{height:260px;background:rgba(0,0,0,0.55);border:1px solid #3a2e1c;border-radius:6px;padding:8px;font-size:11px;line-height:1.6;overflow-y:auto;color:#c7b48a;}
+.mode-tip{
+    background:rgba(0,0,0,0.55);
+    border:1px solid rgba(58,46,28,0.9);
+    border-radius:8px;padding:8px 12px;font-size:12px;color:#ffe27a;
+    box-shadow:inset 0 1px 0 rgba(255,215,116,0.06);
+}
+.log{
+    height:260px;
+    background:rgba(0,0,0,0.55);
+    border:1px solid rgba(58,46,28,0.9);
+    border-radius:8px;padding:8px;
+    font-size:11px;line-height:1.6;overflow-y:auto;color:#c7b48a;
+    box-shadow:inset 0 1px 0 rgba(255,215,116,0.05);
+}
+.log div{animation: logFadeIn 0.25s ease-out;}
+@keyframes logFadeIn{
+    from{opacity:0;transform:translateX(-6px);}
+    to{opacity:1;transform:translateX(0);}
+}
 .log-red{color:#ff9a9a;} .log-yellow{color:#ffdd66;} .log-green{color:#9cffb0;}
-#result-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);z-index:300;}
-#result-modal.show{display:flex;}
-.result-box{width:400px;padding:26px;background:repeating-linear-gradient(45deg,rgba(255,220,150,0.04) 0 2px,transparent 2px 16px),linear-gradient(180deg,#3a2412,#1e1208);border:3px solid #f7d774;border-radius:14px;text-align:center;box-shadow:0 0 40px rgba(247,215,116,0.35),inset 0 0 24px rgba(0,0,0,0.6);}
-.result-box h2{font-size:34px;color:#f7d774;letter-spacing:10px;margin-bottom:18px;}
-.result-box p{font-size:13px;color:#e8d9b8;margin-bottom:20px;letter-spacing:2px;}
-.result-buttons{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
-.result-buttons button{padding:10px 18px;background:linear-gradient(180deg,#8a6d3b,#4a3a24);border:1px solid #f1d68a;color:#fff7d6;border-radius:4px;cursor:pointer;letter-spacing:2px;font-size:14px;}
-#tooltip{position:fixed;background:#111;color:#fff;border:1px solid #777;padding:8px;z-index:9999;max-width:340px;pointer-events:none;display:none;}
-.t-title{font-weight:bold;margin-bottom:4px;color:#4cf;}
-.t-line{font-size:13px;margin:2px 0;}
-#branch-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);z-index:400;}
-#branch-modal.show{display:flex;}
-.branch-box{background:linear-gradient(180deg,#2a1a0c,#140a04);border:2px solid #f7d774;border-radius:14px;padding:22px;text-align:center;max-width:640px;}
-.branch-box h3{color:#f7d774;letter-spacing:4px;margin-bottom:14px;}
-.branch-list{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
-.branch-item{width:180px;padding:14px;background:linear-gradient(180deg,#3a2412,#1e1208);border:2px solid #f1d68a;border-radius:8px;cursor:pointer;transition:0.2s;}
-.branch-item:hover{background:linear-gradient(180deg,#5a3820,#2e1c10);transform:translateY(-4px);}
-.branch-item.info{opacity:0.6;cursor:default;}
-.branch-item.info:hover{transform:none;background:linear-gradient(180deg,#3a2412,#1e1208);}
-.branch-item .bn{color:#ffe27a;font-weight:bold;margin-bottom:6px;}
-.branch-item .bd{font-size:11px;color:#c7b48a;line-height:1.4;}
-#draw-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);z-index:350;}
-#draw-modal.show{display:flex;}
-.draw-box{width:340px;padding:22px;background:repeating-linear-gradient(45deg,rgba(255,220,150,0.04) 0 2px,transparent 2px 16px),linear-gradient(180deg,#2a1a0c,#140a04);border:2px solid #f7d774;border-radius:14px;text-align:center;box-shadow:0 0 40px rgba(247,215,116,0.35);}
-.draw-box h3{color:#f7d774;letter-spacing:4px;margin-bottom:12px;font-size:20px;}
-.draw-box p{font-size:13px;color:#e8d9b8;margin-bottom:8px;line-height:1.6;}
-.draw-box .deck-info{font-size:12px;color:#ffb347;margin-bottom:16px;}
-.draw-buttons{display:flex;justify-content:center;gap:14px;}
-.draw-buttons button{padding:10px 22px;background:linear-gradient(180deg,#8a6d3b,#4a3a24);border:1px solid #f1d68a;color:#fff7d6;border-radius:4px;cursor:pointer;letter-spacing:2px;font-size:14px;}
+
+#tooltip{
+    position:fixed;background:rgba(20,16,12,0.88);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    color:#fff;
+    border:1px solid rgba(247,215,116,0.35);
+    padding:10px 12px;border-radius:12px;z-index:9999;
+    max-width:340px;pointer-events:none;display:none;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.t-title{font-weight:bold;margin-bottom:4px;color:#f7d774;letter-spacing:1px;}
+.t-line{font-size:12px;margin:2px 0;color:#e8d9b8;}
+
+/* ============================================================
+   ===================== 大厅 / 房间 ==========================
+   ============================================================ */
 #lobby-screen{position:fixed;inset:0;display:none;flex-direction:column;z-index:210;background:radial-gradient(circle at 50% 30%,rgba(255,200,100,0.10),transparent 55%),linear-gradient(180deg,#1a120c,#070504);}
-.lobby-header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid #3a2e1c;flex-wrap:wrap;}
-.lobby-title{font-size:22px;font-weight:bold;color:#f7d774;letter-spacing:6px;margin-right:10px;}
-.lobby-input{flex:0 0 240px;padding:8px 12px;background:rgba(0,0,0,0.5);border:1px solid #6a4a22;border-radius:6px;color:#f7d774;outline:none;letter-spacing:3px;font-size:14px;}
-.lobby-input::placeholder{color:#7a6a4a;letter-spacing:1px;}
-.lobby-btn{padding:8px 16px;background:linear-gradient(180deg,#8a6d3b,#4a3a24);border:1px solid #f1d68a;color:#fff7d6;border-radius:4px;cursor:pointer;letter-spacing:2px;font-size:13px;}
-.lobby-btn:hover{background:linear-gradient(180deg,#a58548,#5a4a32);}
-.lobby-btn.primary{background:linear-gradient(180deg,#c08b3a,#7a4a12);}
-.lobby-btn:disabled{opacity:0.45;cursor:not-allowed;}
-.lobby-body{flex:1;padding:22px 28px;display:flex;flex-direction:column;gap:14px;overflow:auto;}
-.room-list{display:flex;flex-direction:column;gap:10px;}
-.room-item{display:flex;align-items:center;gap:16px;padding:14px 18px;background:rgba(0,0,0,0.45);border:1px solid #6a4a22;border-radius:8px;}
-.room-item .rc{font-size:20px;color:#f7d774;font-weight:bold;letter-spacing:5px;min-width:150px;}
-.room-item .rs{font-size:12px;color:#c7b48a;}
+.lobby-header{
+    display:flex;align-items:center;gap:14px;padding:20px 30px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    background:rgba(0,0,0,0.2);
+    flex-wrap:wrap;
+}
+.lobby-title{
+    font-size:20px;font-weight:600;color:#f7d774;
+    letter-spacing:8px;margin-right:14px;
+    text-shadow:0 0 14px rgba(247,215,116,0.4);
+}
+.lobby-input{
+    flex:0 0 240px;padding:10px 16px;
+    background:rgba(0,0,0,0.35);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:12px;color:#f7d774;outline:none;
+    letter-spacing:5px;font-size:14px;font-family:inherit;
+    transition:all 0.2s;
+}
+.lobby-input::placeholder{color:rgba(168,150,106,0.6);letter-spacing:2px;}
+.lobby-input:focus{
+    border-color:rgba(247,215,116,0.55);
+    background:rgba(0,0,0,0.5);
+    box-shadow:0 0 0 3px rgba(247,215,116,0.12),0 0 20px rgba(247,215,116,0.15);
+}
+.lobby-btn{
+    padding:10px 20px;
+    background:rgba(255,255,255,0.07);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.16);
+    color:rgba(247,215,116,0.9);
+    border-radius:12px;cursor:pointer;
+    letter-spacing:2px;font-size:13px;font-family:inherit;
+    transition:all 0.2s;
+    box-shadow:0 4px 14px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.lobby-btn:hover{
+    background:rgba(255,255,255,0.14);
+    border-color:rgba(247,215,116,0.5);
+    color:#f7d774;
+    transform:translateY(-1px);
+    box-shadow:0 8px 22px rgba(247,215,116,0.22),inset 0 1px 0 rgba(255,255,255,0.10);
+}
+.lobby-btn:active{transform:scale(0.97);}
+.lobby-btn.primary{
+    background:rgba(247,215,116,0.16);
+    border-color:rgba(247,215,116,0.5);
+    color:#fff7d6;font-weight:600;
+}
+.lobby-btn.primary:hover{
+    background:rgba(247,215,116,0.28);
+    box-shadow:0 8px 24px rgba(247,215,116,0.38);
+}
+.lobby-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none;}
+.lobby-body{flex:1;padding:24px 30px;display:flex;flex-direction:column;gap:14px;overflow:auto;}
+.room-list{display:flex;flex-direction:column;gap:12px;}
+.room-item{
+    display:flex;align-items:center;gap:18px;padding:16px 22px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.10);
+    border-radius:16px;
+    transition:all 0.22s;
+    box-shadow:0 4px 14px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.room-item:hover{
+    background:rgba(247,215,116,0.08);
+    border-color:rgba(247,215,116,0.35);
+    transform:translateY(-2px);
+    box-shadow:0 10px 28px rgba(247,215,116,0.15),inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.room-item .rc{
+    font-size:20px;color:#f7d774;font-weight:600;
+    letter-spacing:6px;min-width:150px;
+    text-shadow:0 0 12px rgba(247,215,116,0.35);
+}
+.room-item .rs{font-size:12px;color:rgba(199,180,138,0.8);margin-top:3px;}
 .room-item .grow{flex:1;}
-.room-item.playing{opacity:0.5;}
-.room-empty{color:#7a6a4a;font-size:13px;padding:26px;text-align:center;border:1px dashed #4a3a24;border-radius:8px;}
-.lobby-tip{font-size:12px;color:#a8966a;line-height:1.8;margin-top:auto;}
-#room-screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:210;background:radial-gradient(circle at 50% 40%,rgba(255,200,100,0.10),transparent 55%),linear-gradient(180deg,#1a120c,#070504);}
-.room-box{width:440px;padding:26px;background:linear-gradient(180deg,#2a1a0c,#140a04);border:2px solid #f7d774;border-radius:14px;box-shadow:0 0 40px rgba(247,215,116,0.3);}
-.room-code-line{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-size:14px;color:#a8966a;}
-.room-code-line b{font-size:26px;color:#f7d774;letter-spacing:8px;flex:1;}
-.room-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #3a2e1c;font-size:14px;color:#a8966a;}
-.room-row b{color:#f1d68a;}
-.room-actions{display:flex;gap:12px;margin-top:22px;justify-content:center;flex-wrap:wrap;}
-.room-msg{margin-top:14px;font-size:12px;color:#ffb347;text-align:center;min-height:18px;}
-#disconnect-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);z-index:500;}
-#disconnect-modal.show{display:flex;}
-.dc-box{padding:34px 44px;background:linear-gradient(180deg,#2a1f0c,#140a04);border:2px solid #f7d774;border-radius:14px;text-align:center;box-shadow:0 0 40px rgba(247,215,116,0.35);}
-.dc-box h2{font-size:24px;color:#f7d774;letter-spacing:6px;margin-bottom:16px;}
-.dc-box p{font-size:13px;color:#e8d9b8;margin-bottom:22px;letter-spacing:2px;line-height:1.7;}
-.dc-box button{padding:10px 28px;background:linear-gradient(180deg,#8a6d3b,#4a3a24);border:1px solid #f1d68a;color:#fff7d6;border-radius:4px;cursor:pointer;letter-spacing:3px;font-size:14px;}
+.room-item.playing{opacity:0.55;}
+.room-item.playing:hover{transform:none;background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.10);box-shadow:0 4px 14px rgba(0,0,0,0.25);}
+.room-empty{
+    color:rgba(168,150,106,0.7);font-size:13px;
+    padding:34px;text-align:center;
+    border:1px dashed rgba(122,106,74,0.45);
+    border-radius:14px;
+    letter-spacing:2px;
+}
+.lobby-tip{font-size:12px;color:rgba(168,150,106,0.75);line-height:1.9;margin-top:auto;letter-spacing:1px;}
+#room-screen{
+    position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:210;
+    background:radial-gradient(circle at 50% 40%,rgba(255,200,100,0.10),transparent 55%),linear-gradient(180deg,#1a120c,#070504);
+}
+.room-box{
+    width:460px;padding:30px;
+    background:rgba(38,32,26,0.62);
+    backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:22px;
+    box-shadow:0 24px 70px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.12);
+    color:#e8d9b8;
+}
+.room-code-line{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-size:14px;color:rgba(168,150,106,0.9);letter-spacing:2px;}
+.room-code-line b{font-size:28px;color:#f7d774;letter-spacing:10px;flex:1;text-shadow:0 0 14px rgba(247,215,116,0.4);}
+.room-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:14px;color:rgba(168,150,106,0.9);letter-spacing:2px;}
+.room-row b{color:#f1d68a;letter-spacing:2px;}
+.room-actions{display:flex;gap:12px;margin-top:26px;justify-content:center;flex-wrap:wrap;}
+.room-msg{margin-top:16px;font-size:12px;color:#ffb347;text-align:center;min-height:18px;letter-spacing:1px;}
 </style>
 <script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -179,7 +786,89 @@ if (!window.supabase || !window.supabase.createClient) {
         <div class="mode-btn local" id="btn-local"><div class="inner"><div class="mode-icon">🎲</div><div class="mode-name">本地对战</div><div class="mode-desc">人机对战</div></div></div>
         <div class="mode-btn online" id="btn-online"><div class="inner"><div class="mode-icon">🌐</div><div class="mode-name">多人联机</div><div class="mode-desc">房间对战</div></div></div>
     </div>
+    <div class="glass-credits-btn" id="btn-credits">致谢</div>
 </div>
+
+<!-- 致谢弹窗 -->
+<div id="credits-modal" class="ios-modal">
+    <div class="ios-modal-box">
+        <button class="ios-close" id="btn-credits-close">✕</button>
+        <h2>致谢</h2>
+        <div class="ios-modal-content" id="credits-content"></div>
+    </div>
+</div>
+
+<!-- 结算弹窗 -->
+<div id="result-modal" class="ios-modal">
+    <div class="ios-modal-box">
+        <h2 id="result-text">游戏结束</h2>
+        <p id="result-desc">对局结束。</p>
+        <div class="ios-modal-actions">
+            <button class="ios-btn" id="btn-retry">重试</button>
+            <button class="ios-btn" id="btn-continue">返回</button>
+            <button class="ios-btn primary" id="btn-rematch" style="display:none;">再来一局</button>
+            <button class="ios-btn" id="btn-back-room" style="display:none;">回到房间</button>
+            <button class="ios-btn" id="btn-leave-room" style="display:none;">离开</button>
+        </div>
+    </div>
+</div>
+
+<!-- 分支选择弹窗 -->
+<div id="branch-modal" class="ios-modal">
+    <div class="ios-modal-box">
+        <h3 id="branch-title">选择研发分支</h3>
+        <div class="ios-modal-content"><div class="ios-options-grid" id="branch-list"></div></div>
+    </div>
+</div>
+
+<!-- 抽牌弹窗 -->
+<div id="draw-modal" class="ios-modal">
+    <div class="ios-modal-box" style="width:min(92vw,400px);">
+        <h3>回合结束</h3>
+        <p id="draw-desc" style="text-align:center;margin-bottom:8px;">是否抽1张牌？</p>
+        <p id="draw-info" style="text-align:center;font-size:12px;color:#ffb347;margin-bottom:20px;">牌库剩余：0 张</p>
+        <div class="ios-modal-actions">
+            <button class="ios-btn primary" id="btn-draw-yes">抽牌</button>
+            <button class="ios-btn" id="btn-draw-no">不抽</button>
+        </div>
+    </div>
+</div>
+
+<!-- 通用选择弹窗 -->
+<div id="choice-modal" class="ios-modal">
+    <div class="ios-modal-box">
+        <h3 id="choice-title">选择</h3>
+        <p id="choice-desc" style="text-align:center;margin-bottom:8px;"></p>
+        <div class="ios-modal-content"><div class="ios-options-grid" id="choice-list"></div></div>
+        <div class="ios-modal-actions">
+            <button class="ios-btn" id="btn-choice-cancel">取消</button>
+        </div>
+    </div>
+</div>
+
+<!-- 断线弹窗 -->
+<div id="disconnect-modal" class="ios-modal" style="z-index:500;">
+    <div class="ios-modal-box" style="width:min(92vw,420px);">
+        <h2>对局已结束</h2>
+        <p id="dc-reason" style="text-align:center;margin-bottom:22px;">对手已离开，或者网络出现波动<br>对局无法继续，点击下方按钮返回主菜单</p>
+        <div class="ios-modal-actions">
+            <button class="ios-btn primary" id="btn-dc-ok">返回主菜单</button>
+        </div>
+    </div>
+</div>
+
+<!-- 通用确认弹窗 -->
+<div id="confirm-modal" class="ios-modal" style="z-index:600;">
+    <div class="ios-modal-box" style="width:min(92vw,400px);">
+        <h3 id="confirm-title">确认</h3>
+        <p id="confirm-desc" style="text-align:center;margin-bottom:8px;"></p>
+        <div class="ios-modal-actions">
+            <button class="ios-btn" id="btn-confirm-cancel">取消</button>
+            <button class="ios-btn primary" id="btn-confirm-ok">确定</button>
+        </div>
+    </div>
+</div>
+
 <div id="lobby-screen">
     <div class="lobby-header">
         <div class="lobby-title">房间大厅</div>
@@ -246,45 +935,6 @@ if (!window.supabase || !window.supabase.createClient) {
         <div class="log" id="log"></div>
     </div>
 </div>
-<div id="result-modal">
-    <div class="result-box">
-        <h2 id="result-text">游戏结束</h2>
-        <p id="result-desc">对局结束。</p>
-        <div class="result-buttons">
-            <button id="btn-retry">重试</button>
-            <button id="btn-continue">返回</button>
-            <button id="btn-rematch" style="display:none;">再来一局</button>
-            <button id="btn-back-room" style="display:none;">回到房间</button>
-            <button id="btn-leave-room" style="display:none;">离开</button>
-        </div>
-    </div>
-</div>
-<div id="branch-modal">
-    <div class="branch-box"><h3 id="branch-title">选择研发分支</h3><div class="branch-list" id="branch-list"></div></div>
-</div>
-<div id="draw-modal">
-    <div class="draw-box">
-        <h3>回合结束</h3>
-        <p id="draw-desc">是否抽1张牌？</p>
-        <div class="deck-info" id="draw-info">牌库剩余：0 张</div>
-        <div class="draw-buttons"><button id="btn-draw-yes">抽牌</button><button id="btn-draw-no">不抽</button></div>
-    </div>
-</div>
-<div id="choice-modal">
-    <div class="choice-box">
-        <h3 id="choice-title">选择</h3>
-        <div class="choice-desc" id="choice-desc"></div>
-        <div class="choice-list" id="choice-list"></div>
-        <div class="choice-buttons"><button id="btn-choice-cancel">取消</button></div>
-    </div>
-</div>
-<div id="disconnect-modal">
-    <div class="dc-box">
-        <h2>对局已结束</h2>
-        <p id="dc-reason">对手已离开，或者网络出现波动<br>对局无法继续，点击下方按钮返回主菜单</p>
-        <button id="btn-dc-ok">返回主菜单</button>
-    </div>
-</div>
 <div id="tooltip"></div>
 
 <script>
@@ -302,24 +952,192 @@ window.addEventListener('unhandledrejection', function(e){
 const SUPABASE_URL      = 'https://vdrlevvweeftldzhlovz.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmxldnZ3ZWVmdGxkemhsb3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwMjE1MTIsImV4cCI6MjEwNjU5NzUxMn0.KcVDrmmE4uLr18pz58k9nmuNpqbprLPAS1EVmSxiVuo';
 
+/* ============ 通用 Toast / 确认弹窗 ============ */
+function showToast(msg, type){
+    let container = document.getElementById('toast-container');
+    if(!container){
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        document.body.appendChild(container);
+    }
+    const toast = document.createElement('div');
+    toast.className = 'ios-toast' + (type ? ' ' + type : '');
+    toast.textContent = msg;
+    container.appendChild(toast);
+    requestAnimationFrame(()=> requestAnimationFrame(()=> toast.classList.add('show')));
+    setTimeout(()=>{
+        toast.classList.remove('show');
+        setTimeout(()=> toast.remove(), 350);
+    }, 2800);
+}
+
+function showConfirm(title, desc, onOk, okText, cancelText){
+    const modal = document.getElementById('confirm-modal');
+    if(!modal){ if(window.confirm(title + '\n' + desc)) onOk && onOk(); return; }
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-desc').textContent = desc;
+    let okBtn = document.getElementById('btn-confirm-ok');
+    let cancelBtn = document.getElementById('btn-confirm-cancel');
+    okBtn.textContent = okText || '确定';
+    cancelBtn.textContent = cancelText || '取消';
+    const newOk = okBtn.cloneNode(true);
+    const newCancel = cancelBtn.cloneNode(true);
+    okBtn.parentNode.replaceChild(newOk, okBtn);
+    cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
+    newOk.onclick = ()=>{ modal.classList.remove('show'); if(onOk) onOk(); };
+    newCancel.onclick = ()=>{ modal.classList.remove('show'); };
+    modal.classList.add('show');
+}
+
+/* 全局键盘：ESC 关闭 / Enter 确认 */
+window.addEventListener('keydown', function(e){
+    const confirmModal = document.getElementById('confirm-modal');
+    if(confirmModal && confirmModal.classList.contains('show')){
+        if(e.key === 'Escape'){
+            e.preventDefault();
+            const c = document.getElementById('btn-confirm-cancel');
+            if(c) c.click();
+        } else if(e.key === 'Enter'){
+            e.preventDefault();
+            const o = document.getElementById('btn-confirm-ok');
+            if(o) o.click();
+        }
+        return;
+    }
+    if(e.key === 'Escape'){
+        const creditsModal = document.getElementById('credits-modal');
+        if(creditsModal && creditsModal.classList.contains('show')){
+            creditsModal.classList.remove('show');
+        }
+        const choiceModal = document.getElementById('choice-modal');
+        if(choiceModal && choiceModal.classList.contains('show')){
+            choiceModal.classList.remove('show');
+            if(window.GS) window.GS.choiceOpen = false;
+        }
+    }
+});
+
+/* ============ SVG 卡牌图标系统 ============ */
+function iconStrokeColor(card) {
+  if (card.rarity === '金') return '#ffd700';
+  if (card.rarity === '银') return '#d8d8d8';
+  if (card.rarity === '铜') return '#e0a060';
+  if (card.rarity === '铁') return '#a8a8a8';
+  return '#f7d774';
+}
+function wrapSVG(stroke, inner) {
+  return `<svg viewBox="0 0 40 40" fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;filter:drop-shadow(0 0 5px ${stroke}55)">${inner}</svg>`;
+}
+function getCardIconSVG(card) {
+  const stroke = iconStrokeColor(card);
+  const id = card.id;
+  const attr = card.attribute;
+
+  if (['sarin','mustard','hcn','chlorine','vx','bz','chemWeapon','chemLab'].includes(id)) {
+    return wrapSVG(stroke, `
+      <circle cx="20" cy="20" r="14"/>
+      <circle cx="20" cy="13.5" r="2.6"/>
+      <circle cx="13.8" cy="23.5" r="2.6"/>
+      <circle cx="26.2" cy="23.5" r="2.6"/>
+      <path d="M20 16 L14.5 22.5 M20 16 L25.5 22.5 M14.5 22.5 L25.5 22.5"/>
+    `);
+  }
+  if (['nukeChain','nukeFusion','lethalRad','ac220v','topSecretPhys','topSecretChem','advPhys','advChem'].includes(id)) {
+    return wrapSVG(stroke, `
+      <circle cx="20" cy="20" r="3.2" fill="${stroke}"/>
+      <path d="M20 10.5 A9.5 9.5 0 0 0 11.8 25"/>
+      <path d="M30.5 25 A9.5 9.5 0 0 0 22.2 10.5"/>
+      <path d="M12.5 30 L17 25.5 M27.5 30 L23 25.5"/>
+      <path d="M12.5 30 A9.5 9.5 0 0 0 20 32 A9.5 9.5 0 0 0 27.5 30"/>
+    `);
+  }
+  if (['alcoholLamp','hotZinc','heater','nitroGlycerin','nitroBlast','hotAcid'].includes(id)) {
+    return wrapSVG(stroke, `
+      <path d="M20 8 C14 16 14 22 20 28 C26 22 26 16 20 8 Z"/>
+      <path d="M20 22 C18.5 25 20 28 20 32"/>
+      <path d="M17 20 Q20 18 23 20"/>
+    `);
+  }
+  if (['water','beaker','airCannon','icePatch'].includes(id)) {
+    return wrapSVG(stroke, `
+      <path d="M20 8 C14 18 12 22 12 26.5 A8 8 0 0 0 28 26.5 C28 22 26 18 20 8 Z"/>
+      <path d="M15.5 26 Q20 23 24.5 26"/>
+    `);
+  }
+  if (['greatPhys','physSuit','extPhys','physLab','thermometer','safetyWarn'].includes(id)) {
+    return wrapSVG(stroke, `
+      <ellipse cx="20" cy="20" rx="14" ry="5" transform="rotate(30 20 20)"/>
+      <ellipse cx="20" cy="20" rx="14" ry="5" transform="rotate(-30 20 20)"/>
+      <circle cx="20" cy="20" r="2.6" fill="${stroke}"/>
+    `);
+  }
+  if (['eternalChem','extChem','chemTeacher','physTeacher','advChem'].includes(id)) {
+    return wrapSVG(stroke, `
+      <path d="M15 6 L15 18 L8 32 A2 2 0 0 0 10 34 L30 34 A2 2 0 0 0 32 32 L25 18 L25 6 Z"/>
+      <line x1="13" y1="6" x2="27" y2="6"/>
+      <line x1="11" y1="28" x2="29" y2="28"/>
+    `);
+  }
+  if (card.type === 'unit') {
+    return wrapSVG(stroke, `
+      <circle cx="20" cy="14" r="6"/>
+      <path d="M8 34 C8 24 32 24 32 34"/>
+    `);
+  }
+  if (attr === '物理') {
+    return wrapSVG(stroke, `
+      <ellipse cx="20" cy="20" rx="14" ry="5" transform="rotate(30 20 20)"/>
+      <ellipse cx="20" cy="20" rx="14" ry="5" transform="rotate(-30 20 20)"/>
+      <circle cx="20" cy="20" r="2.6" fill="${stroke}"/>
+    `);
+  }
+  if (attr === '化学') {
+    return wrapSVG(stroke, `
+      <path d="M16 6 L16 26 A4 4 0 0 0 24 26 L24 6"/>
+      <line x1="14" y1="6" x2="26" y2="6"/>
+      <line x1="14" y1="18" x2="26" y2="18"/>
+    `);
+  }
+  if (attr === '物化') {
+    return wrapSVG(stroke, `
+      <path d="M15 6 L15 18 L8 32 A2 2 0 0 0 10 34 L30 34 A2 2 0 0 0 32 32 L25 18 L25 6 Z"/>
+      <line x1="13" y1="6" x2="27" y2="6"/>
+    `);
+  }
+  return wrapSVG(stroke, `
+    <rect x="10" y="10" width="20" height="20" rx="3"/>
+    <circle cx="20" cy="20" r="4"/>
+  `);
+}
+
+/* ============ 致谢数据 ============ */
+const CREDITS_DATA = [
+    { role: '代码',        people: ['AI', '@作业写不完'] },
+    { role: '灵感',        people: ['@作业写不完', '@一只星野'] },
+    { role: '卡牌与研发设计', people: ['@一只星野', '@作业写不完'] },
+    { role: '网站样式设计', people: ['@作业写不完', '@一只星野', 'AI'] },
+    { role: '发行（服务器与制作网站）', people: ['@作业写不完'] },
+    { role: '测试与内容调整', people: ['@作业写不完', '@一只星野'] },
+];
+
 /* ============ 卡牌数据库 ============ */
 const CardDB = {};
-CardDB.greatPhys = { id:'greatPhys', name:'伟大物理研发', cost:3, type:'spell', attribute:'物理', rarity:'金', icon:'⚛', isResearch:true,
+CardDB.greatPhys = { id:'greatPhys', name:'伟大物理研发', cost:3, type:'spell', attribute:'物理', rarity:'金', isResearch:true,
     desc:'一级开发：二选一【防护服】/【扩展物理研发】',
     onCast(){ openBranchChoice(['physSuit','extPhys'],'伟大物理研发'); return true; } };
-CardDB.physSuit = { id:'physSuit', name:'防护服', cost:0, type:'spell', attribute:'物理', rarity:'金', icon:'🥼',
+CardDB.physSuit = { id:'physSuit', name:'防护服', cost:0, type:'spell', attribute:'物理', rarity:'金',
     desc:'友方全部单位获得免疫，持续1回合',
     onCast(){ forEachUnit(u=>{ if(u.isPlayerUnit) u.immune=true; }); GS.playerHQ.immune=true; log('防护服','green'); return true; } };
-CardDB.extPhys = { id:'extPhys', name:'扩展物理研发', cost:6, type:'spell', attribute:'物理', rarity:'金', icon:'🔬',
+CardDB.extPhys = { id:'extPhys', name:'扩展物理研发', cost:6, type:'spell', attribute:'物理', rarity:'金',
     desc:'二级开发', onCast(){ openBranchChoice(['ac220v','advPhys'],'扩展物理研发'); return true; } };
-CardDB.ac220v = { id:'ac220v', name:'220V交流电', cost:0, type:'spell', attribute:'物理', rarity:'金', icon:'⚡',
+CardDB.ac220v = { id:'ac220v', name:'220V交流电', cost:0, type:'spell', attribute:'物理', rarity:'金',
     desc:'敌方全体-4',
     onCast(){ GS.enemyHQ.def = Math.max(0, GS.enemyHQ.def - 4);
         forEachUnit(u=>{ if(!u.isPlayerUnit) u.def = Math.max(0, u.def - 4); });
         GS.ac220vTurn = 2; cleanupDead(); log('220V','yellow'); return true; } };
-CardDB.advPhys = { id:'advPhys', name:'高级物理研发', cost:9, type:'spell', attribute:'物理', rarity:'金', icon:'🧪',
+CardDB.advPhys = { id:'advPhys', name:'高级物理研发', cost:9, type:'spell', attribute:'物理', rarity:'金',
     desc:'三级开发', onCast(){ openBranchChoice(['nukeChain','topSecretPhys'],'高级物理研发'); return true; } };
-CardDB.nukeChain = { id:'nukeChain', name:'核能链式反应', cost:6, type:'spell', attribute:'物理', rarity:'金', icon:'☢',
+CardDB.nukeChain = { id:'nukeChain', name:'核能链式反应', cost:6, type:'spell', attribute:'物理', rarity:'金',
     desc:'5×5伤害8', needTarget:true,
     onCast(cx,cy){
         for(let y=Math.max(0,cy-2); y<=Math.min(10,cy+2); y++)
@@ -332,9 +1150,9 @@ CardDB.nukeChain = { id:'nukeChain', name:'核能链式反应', cost:6, type:'sp
         GS.enemyKMax = Math.max(1, GS.enemyKMax - 3); GS.enemyK = Math.min(GS.enemyK, GS.enemyKMax);
         GS.enemyNoDrawTurn = Math.max(GS.enemyNoDrawTurn, 2);
         cleanupDead(); log('核能链式反应！','red'); return true; } };
-CardDB.topSecretPhys = { id:'topSecretPhys', name:'绝密物理研发', cost:12, type:'spell', attribute:'物理', rarity:'金', icon:'🔒',
+CardDB.topSecretPhys = { id:'topSecretPhys', name:'绝密物理研发', cost:12, type:'spell', attribute:'物理', rarity:'金',
     desc:'四级开发', onCast(){ openBranchChoice(['nukeFusion','nukeControlled'],'绝密物理研发'); return true; } };
-CardDB.nukeFusion = { id:'nukeFusion', name:'核能热核聚变', cost:15, type:'spell', attribute:'物理', rarity:'金', icon:'💥',
+CardDB.nukeFusion = { id:'nukeFusion', name:'核能热核聚变', cost:15, type:'spell', attribute:'物理', rarity:'金',
     desc:'7×7伤害15', needTarget:true,
     onCast(cx,cy){
         for(let y=Math.max(0,cy-3); y<=Math.min(10,cy+3); y++)
@@ -347,10 +1165,10 @@ CardDB.nukeFusion = { id:'nukeFusion', name:'核能热核聚变', cost:15, type:
         GS.enemyLoseKTurn = 3; GS.enemyNoDrawTurn = Math.max(GS.enemyNoDrawTurn, 3);
         forEachUnit(u=>{ if(!u.isPlayerUnit) u.suppress = true; });
         cleanupDead(); log('核能热核聚变！','red'); return true; } };
-CardDB.nukeControlled = { id:'nukeControlled', name:'核能可控核聚变', cost:15, type:'spell', attribute:'物理', rarity:'金', icon:'🌟',
+CardDB.nukeControlled = { id:'nukeControlled', name:'核能可控核聚变', cost:15, type:'spell', attribute:'物理', rarity:'金',
     desc:'KMax24，抽4张',
     onCast(){ GS.playerKMax = 24; GS.handMax = 16; GS.controlledFusionBuff = true; for(let i=0;i<4;i++) drawCard(true); log('核聚变启动！','green'); return true; } };
-CardDB.physLab = { id:'physLab', name:'物理实验室', cost:12, type:'spell', attribute:'物理', rarity:'金', icon:'🏛',
+CardDB.physLab = { id:'physLab', name:'物理实验室', cost:12, type:'spell', attribute:'物理', rarity:'金',
     desc:'移除牌库银铜铁物理卡，重新洗入各一张；3张物理金卡自选1',
     onCast(){
         GS.playerDeck = GS.playerDeck.filter(c=> !(c.attribute==='物理' && ['银','铜','铁'].includes(c.rarity)));
@@ -366,10 +1184,10 @@ CardDB.physLab = { id:'physLab', name:'物理实验室', cost:12, type:'spell', 
         openBranchChoice(choices, '物理实验室');
         if(Math.random()<0.05){ addCardToHand(cloneCard(CardDB.greatPhys), true); }
         return true; } };
-CardDB.safetyWarn = { id:'safetyWarn', name:'安全警告', cost:0, type:'spell', attribute:'物理', rarity:'铁', icon:'⚠',
+CardDB.safetyWarn = { id:'safetyWarn', name:'安全警告', cost:0, type:'spell', attribute:'物理', rarity:'铁',
     desc:'敌方2回合内禁止化学/物化卡',
     onCast(){ GS.enemySafetyWarningSuppressTurn = 2; log('安全警告','yellow'); return true; } };
-CardDB.thermometer = { id:'thermometer', name:'温度计', cost:1, type:'spell', attribute:'物理', rarity:'铁', icon:'🌡',
+CardDB.thermometer = { id:'thermometer', name:'温度计', cost:1, type:'spell', attribute:'物理', rarity:'铁',
     desc:'>43.2℃下场1回合；否则KMax+1（每局最多+5）', needTarget:true,
     onCast(x,y){
         const usedCount = GS._inGuestOp ? (GS.enemyThermometerUsedCount||0) : (GS.thermometerUsedCount||0);
@@ -388,12 +1206,11 @@ CardDB.thermometer = { id:'thermometer', name:'温度计', cost:1, type:'spell',
             logP('温度计：KMax+1','green');
         }
         return true; } };
-CardDB.eternalChem = { id:'eternalChem', name:'永恒化学研发', cost:3, type:'spell', attribute:'化学', rarity:'金', icon:'🧪', isResearch:true,
+CardDB.eternalChem = { id:'eternalChem', name:'永恒化学研发', cost:3, type:'spell', attribute:'化学', rarity:'金', isResearch:true,
     desc:'一级开发', onCast(){ openBranchChoice(['hotAcid','extChem'],'永恒化学研发'); return true; } };
-CardDB.hotAcid = { id:'hotAcid', name:'热浓硫酸', cost:0, type:'spell', attribute:'化学', rarity:'铜', icon:'🧫',
+CardDB.hotAcid = { id:'hotAcid', name:'热浓硫酸', cost:0, type:'spell', attribute:'化学', rarity:'铜',
     desc:'对单个敌方单位6伤，扣敌1K槽；可对敌方总部使用', needTarget:true, volatile:2,
     onCast(x,y){
-        // 打敌方总部
         if(isEnemyHQ(x,y)){
             GS.enemyHQ.def = Math.max(0, GS.enemyHQ.def - 6);
             GS.enemyKMax = Math.max(1, GS.enemyKMax - 1);
@@ -406,34 +1223,34 @@ CardDB.hotAcid = { id:'hotAcid', name:'热浓硫酸', cost:0, type:'spell', attr
             GS.enemyKMax = Math.max(1, GS.enemyKMax - 1); GS.enemyK = Math.min(GS.enemyK, GS.enemyKMax);
             cleanupDead(); log('热浓硫酸','red'); }
         return true; } };
-CardDB.extChem = { id:'extChem', name:'扩展化学研发', cost:6, type:'spell', attribute:'化学', rarity:'金', icon:'⚗',
+CardDB.extChem = { id:'extChem', name:'扩展化学研发', cost:6, type:'spell', attribute:'化学', rarity:'金',
     desc:'二级开发', onCast(){ openBranchChoice(['nitroBlast','advChem'],'扩展化学研发'); return true; } };
-CardDB.nitroBlast = { id:'nitroBlast', name:'硝化爆破', cost:0, type:'spell', attribute:'化学', rarity:'金', icon:'💣',
+CardDB.nitroBlast = { id:'nitroBlast', name:'硝化爆破', cost:0, type:'spell', attribute:'化学', rarity:'金',
     desc:'获取硝化甘油+易燃热锌',
     onCast(){ addCardToHand(cloneCard(CardDB.nitroGlycerin)); addCardToHand(cloneCard(CardDB.hotZinc)); return true; } };
-CardDB.nitroGlycerin = { id:'nitroGlycerin', name:'硝化甘油', cost:0, type:'spell', attribute:'化学', rarity:'金', icon:'🧨',
+CardDB.nitroGlycerin = { id:'nitroGlycerin', name:'硝化甘油', cost:0, type:'spell', attribute:'化学', rarity:'金',
     desc:'敌方全体硝化甘油', volatile:3,
     onCast(){ GS.enemyHQ.nitroGlycerin = (GS.enemyHQ.nitroGlycerin||0) + 1;
         forEachUnit(u=>{ if(!u.isPlayerUnit) u.nitroGlycerin = (u.nitroGlycerin||0) + 1; });
         log('硝化甘油','yellow'); return true; } };
-CardDB.hotZinc = { id:'hotZinc', name:'易燃热锌', cost:0, type:'spell', attribute:'化学', rarity:'金', icon:'🔥',
+CardDB.hotZinc = { id:'hotZinc', name:'易燃热锌', cost:0, type:'spell', attribute:'化学', rarity:'金',
     desc:'敌方全体2伤', volatile:1,
     onCast(){ GS.enemyHQ.def = Math.max(0, GS.enemyHQ.def - 2);
         forEachUnit(u=>{ if(!u.isPlayerUnit) dealDamage(u, 2); });
         cleanupDead(); log('易燃热锌','red'); return true; } };
-CardDB.advChem = { id:'advChem', name:'高级化学研发', cost:9, type:'spell', attribute:'化学', rarity:'金', icon:'🧪',
+CardDB.advChem = { id:'advChem', name:'高级化学研发', cost:9, type:'spell', attribute:'化学', rarity:'金',
     desc:'三级开发', onCast(){ openBranchChoice(['chemWeapon','topSecretChem'],'高级化学研发'); return true; } };
-CardDB.chemWeapon = { id:'chemWeapon', name:'化学武器', cost:0, type:'spell', attribute:'化学', rarity:'金', icon:'☣',
+CardDB.chemWeapon = { id:'chemWeapon', name:'化学武器', cost:0, type:'spell', attribute:'化学', rarity:'金',
     desc:'3张随机化学战剂各选1，化学卡费用-3',
     onCast(){ GS.chemWeaponBuff = true;
         const pool = ['sarin','mustard','hcn','chlorine','vx','bz'];
         for(let i=0;i<3;i++){ shuffle(pool); const pick = pool.slice(0,3)[Math.floor(Math.random()*3)]; addCardToHand(cloneCard(CardDB[pick]), true); }
         log('化学武器','green'); return true; } };
-CardDB.topSecretChem = { id:'topSecretChem', name:'绝密化学研发', cost:12, type:'spell', attribute:'化学', rarity:'金', icon:'🔐',
+CardDB.topSecretChem = { id:'topSecretChem', name:'绝密化学研发', cost:12, type:'spell', attribute:'化学', rarity:'金',
     desc:'四级开发', onCast(){ openBranchChoice(['lethalRad','eternalStar'],'绝密化学研发'); return true; } };
-CardDB.lethalRad = { id:'lethalRad', name:'致命照射', cost:15, type:'spell', attribute:'化学', rarity:'金', icon:'☢',
+CardDB.lethalRad = { id:'lethalRad', name:'致命照射', cost:15, type:'spell', attribute:'化学', rarity:'金',
     desc:'敌方+1放射', onCast(){ GS.lethalRadiationDebuff = true; log('致命照射','red'); return true; } };
-CardDB.eternalStar = { id:'eternalStar', name:'永恒之星', cost:15, type:'spell', attribute:'化学', rarity:'金', icon:'✨',
+CardDB.eternalStar = { id:'eternalStar', name:'永恒之星', cost:15, type:'spell', attribute:'化学', rarity:'金',
     desc:'友方全体+30，清负面',
     onCast(){
         GS.playerHQ.defMax += 30; GS.playerHQ.def += 30; GS.playerHQ.immune = true;
@@ -442,7 +1259,7 @@ CardDB.eternalStar = { id:'eternalStar', name:'永恒之星', cost:15, type:'spe
             u.radiate = 0; u.stun = false; u.suppress = false; } });
         GS.eternalStarBuff = true; log('永恒之星','green'); return true; } };
 function makeAgent(id, name, radius, maxStack, icon, desc){
-    return { id, name, cost:5, type:'spell', attribute:'化学', rarity:'银', icon, desc, needTarget:true, agent:{ maxStack },
+    return { id, name, cost:5, type:'spell', attribute:'化学', rarity:'银', desc, needTarget:true, agent:{ maxStack },
         onCast(x,y){ GS.poisonZones.push({ x, y, radius, duration:5, type:id, maxStack });
             log(`${name}毒区`,'yellow'); return true; } };
 }
@@ -452,11 +1269,11 @@ CardDB.hcn      = makeAgent('hcn','氰化氢',1,4,'💨','4层立即阵亡');
 CardDB.chlorine = makeAgent('chlorine','氯气',1,5,'🟢','5层80%阵亡');
 CardDB.vx       = makeAgent('vx','维埃克斯',1,3,'🟣','无直接阵亡');
 CardDB.bz       = makeAgent('bz','毕兹',1,2,'💜','无直接阵亡');
-CardDB.heater = { id:'heater', name:'加热器', cost:3, type:'spell', attribute:'物化', rarity:'银', icon:'🔥',
+CardDB.heater = { id:'heater', name:'加热器', cost:3, type:'spell', attribute:'物化', rarity:'银',
     desc:'可打出两次，敌方温度+3℃',
     onCast(){ GS.enemyTemp += 3; log('加热器','red');
         if(!this._used){ this._used = true; return 'repeat'; } return true; } };
-CardDB.alcoholLamp = { id:'alcoholLamp', name:'酒精灯', cost:2, type:'spell', attribute:'物化', rarity:'铜', icon:'🕯',
+CardDB.alcoholLamp = { id:'alcoholLamp', name:'酒精灯', cost:2, type:'spell', attribute:'物化', rarity:'铜',
     desc:'3%爆头消灭；未命中2×2烈火', needTarget:true,
     onCast(x,y){
         const head = Math.random() < 0.03;
@@ -467,7 +1284,7 @@ CardDB.alcoholLamp = { id:'alcoholLamp', name:'酒精灯', cost:2, type:'spell',
             if(nx>=0&&nx<11&&ny>=0&&ny<11) GS.fireZones.push({x:nx,y:ny,duration:dur});
         }
         log('酒精灯','red'); return true; } };
-CardDB.beaker = { id:'beaker', name:'密封塞烧杯', cost:0, type:'spell', attribute:'物化', rarity:'铁', icon:'🧪',
+CardDB.beaker = { id:'beaker', name:'密封塞烧杯', cost:0, type:'spell', attribute:'物化', rarity:'铁',
     desc:'储水900ml。满水可用', needTarget:true,
     onCast(x,y){
         const inBeaker = GS.beakerWater||0;
@@ -483,16 +1300,12 @@ CardDB.beaker = { id:'beaker', name:'密封塞烧杯', cost:0, type:'spell', att
             else { logP('烧杯水量不足','red'); return false; }
         }
         return true; } };
-CardDB.icePatch = { id:'icePatch', name:'冰凉贴', cost:0, type:'spell', attribute:'化学', rarity:'铁', icon:'❄',
+CardDB.icePatch = { id:'icePatch', name:'冰凉贴', cost:0, type:'spell', attribute:'化学', rarity:'铁',
     desc:'温度降到37.4，随机弃2张',
     onCast(){
-        // 判断操作哪边手牌：AI 打出用 enemyHand；房主或客机（withGuestView 已交换）用 playerHand
         let hand, targetTempKey;
-        if(GS.castByEnemy && !GS._inGuestOp){
-            hand = GS.enemyHand; targetTempKey = 'enemyTemp';
-        } else {
-            hand = GS.playerHand; targetTempKey = 'playerTemp';
-        }
+        if(GS.castByEnemy && !GS._inGuestOp){ hand = GS.enemyHand; targetTempKey = 'enemyTemp'; }
+        else { hand = GS.playerHand; targetTempKey = 'playerTemp'; }
         if(targetTempKey === 'enemyTemp') GS.enemyTemp = 37.4;
         else GS.playerTemp = 37.4;
         for(let i=0;i<2 && hand.length>0;i++){
@@ -500,7 +1313,7 @@ CardDB.icePatch = { id:'icePatch', name:'冰凉贴', cost:0, type:'spell', attri
             GS.discardPile.push(hand.splice(idx,1)[0]);
         }
         logP('冰凉贴','green'); return true; } };
-CardDB.airCannon = { id:'airCannon', name:'空气内能炮', cost:3, type:'spell', attribute:'化学', rarity:'银', icon:'💨',
+CardDB.airCannon = { id:'airCannon', name:'空气内能炮', cost:3, type:'spell', attribute:'化学', rarity:'银',
     desc:'每次消耗300ml水，敌方全体4伤',
     onCast(){
         if(GS.castByEnemy){ logP('客机无法装水','red'); return true; }
@@ -510,25 +1323,41 @@ CardDB.airCannon = { id:'airCannon', name:'空气内能炮', cost:3, type:'spell
         forEachUnit(u=>{ if(!u.isPlayerUnit) dealDamage(u, 4); });
         cleanupDead();
         log(`空气内能炮（水 储${GS.playerWater||0}／杯${GS.beakerWater||0}／炮${GS.cannonWater||0}）`,'red'); return 'repeat'; } };
-CardDB.water = { id:'water', name:'水', cost:0, type:'spell', attribute:'化学', rarity:'铁', icon:'💧',
+CardDB.water = { id:'water', name:'水', cost:0, type:'spell', attribute:'化学', rarity:'铁',
     desc:'+300ml；单独打出友方+3',
     onCast(){
         if(GS.castByEnemy){ forEachUnit(u=>{ if(!u.isPlayerUnit) u.def = Math.min(u.defMax, u.def + 3); }); return true; }
         applyWaterCard('playerWater'); return true; } };
-CardDB.chemTeacher = { id:'chemTeacher', name:'化学老师', cost:4, type:'unit', attribute:'化学', rarity:'铜', icon:'👩‍🔬',
+CardDB.chemTeacher = { id:'chemTeacher', name:'化学老师', cost:4, type:'unit', attribute:'化学', rarity:'铜',
     atk:4, def:5, defMax:5, canDeploy:true,
     desc:'出场获3张化学卡',
     onDeploy(){
-        const baseChemIds = ['hotAcid','nitroGlycerin','hotZinc','sarin','mustard','hcn','chlorine','vx','bz','heater','alcoholLamp','beaker','water'];
+        const baseChemIds = ['hotAcid','nitroGlycerin','hotZinc','heater','alcoholLamp','beaker','water'];
         const isPlayer = this.isPlayerUnit !== false;
+        let gained = 0;
         for(let i=0;i<3;i++){
             const id = baseChemIds[Math.floor(Math.random()*baseChemIds.length)];
             const card = CardDB[id]; if(!card) continue;
-            if(isPlayer) addCardToHand(cloneCard(card), true);
-            else if(GS.enemyHand.length < 10) GS.enemyHand.push(cloneCard(card));
+            if(isPlayer){
+                if(GS.playerHand.length < GS.handMax){
+                    GS.playerHand.push(cloneCard(card));
+                    gained++;
+                } else {
+                    // 手牌满 → 塞入强制塞入槽
+                    addCardToSlot(cloneCard(card));
+                    gained++;
+                }
+            } else {
+                if(GS.enemyHand.length < GS.enemyHandMax){
+                    GS.enemyHand.push(cloneCard(card));
+                    gained++;
+                }
+            }
         }
-        log(isPlayer ? '化学老师：获3卡' : '敌方化学老师：获3卡', isPlayer ? 'green' : 'red'); } };
-CardDB.physTeacher = { id:'physTeacher', name:'物理老师', cost:4, type:'unit', attribute:'物理', rarity:'铜', icon:'👨‍🔬',
+        log(isPlayer ? `化学老师：获${gained}卡` : `敌方化学老师：获${gained}卡`, isPlayer ? 'green' : 'red');
+        if(isPlayer) renderHand();
+    } };
+CardDB.physTeacher = { id:'physTeacher', name:'物理老师', cost:4, type:'unit', attribute:'物理', rarity:'铜',
     atk:3, def:6, defMax:6, canDeploy:true,
     desc:'物理/物化卡伤害×1.1',
     onDeploy(){ log('物理老师上场','green'); } };
@@ -583,12 +1412,14 @@ const GameState = {
     chemWeaponBuff:false, enemyChemWeaponBuff:false,
     selectedCardIndex:null, pendingDeployCard:null, selectMode:null,
     selectedUnit:null, selectedHQ:null,
+    forcedSlotFrom: null,
     castByEnemy:false, choiceOpen:false, lastDragEndAt:0, icePatchFromHeat:false,
     gameOver:false, pendingEndTurn: false,
     logQueue: [],
     _inGuestOp:false,
 };
 const GS = GameState;
+window.GS = GS;
 let mainSubject = null;
 let guestSubject = null;
 const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
@@ -629,27 +1460,50 @@ function cleanupDead(){
 }
 function forceAddIcePatchToHand(){
     GS.icePatchFromHeat = true;
-    if(GS.playerHand.length >= GS.handMax){
-        const idx = Math.floor(Math.random()*GS.playerHand.length);
-        GS.discardPile.push(GS.playerHand.splice(idx,1)[0]);
-    }
-    GS.playerHand.push(cloneCard(CardDB.icePatch));
+    addCardToHand(cloneCard(CardDB.icePatch), true); // 手牌满时随机顶掉一张
     GS.icePatchFromHeat = false;
-    renderHand();
 }
 function dealDamage(u, amount){ if(u.gasSmokeAftermath > 0) amount = amount * 1.5; u.def = Math.max(0, u.def - amount); }
+
+/* ============ 手牌 & 强制塞入槽 ============ */
 function addCardToHand(card, forced=false){
     if(!card) return;
     if(card.id === 'icePatch' && !GS.icePatchFromHeat) return;
     if(GS.playerHand.length >= GS.handMax){
         if(forced){
-            if(GS.forcedSlot[0]) GS.forcedSlot[1] = GS.forcedSlot[0];
-            GS.forcedSlot[0] = card; renderForcedSlotUI();
+            // 手牌满，强制获取：随机顶掉一张
+            const idx = Math.floor(Math.random()*GS.playerHand.length);
+            GS.discardPile.push(GS.playerHand.splice(idx,1)[0]);
+            GS.playerHand.push(card);
+            renderHand();
+            logP(`手牌已满，随机顶掉一张，塞入【${card.name}】`,'yellow');
         }
         return;
     }
     GS.playerHand.push(card); renderHand();
 }
+
+// 【关键修复】只有"强制塞入类"卡牌才能进入槽内
+// 触发场景：
+//   1. 敌方攻击你时，3% 概率塞入【安全警告】
+//   2. 化学老师登场时手牌溢出，多余的化学卡塞入槽内
+//   3. 未来新增的"强制塞入"类事件
+function addCardToSlot(card){
+    if(!card) return;
+    // 新卡顶掉旧卡：最新的放槽1，第二新的放槽2
+    GS.forcedSlot[1] = GS.forcedSlot[0];
+    GS.forcedSlot[0] = card;
+    renderForcedSlotUI();
+    logP(`【${card.name}】被强制塞入槽`,'yellow');
+}
+
+// 攻击方攻击受击方时，受击方 3% 概率获得【安全警告】强制塞入
+function tryGrantSafetyWarnToDefender(){
+    if(Math.random() < 0.03){
+        addCardToSlot(cloneCard(CardDB.safetyWarn));
+    }
+}
+
 function findCardIndex(id){ return GS.playerHand.findIndex(c=>c.id===id); }
 
 /* ============ 水系统 ============ */
@@ -691,7 +1545,7 @@ function applyWaterCard(container){
     logP('水：友方全体+3','green');
 }
 
-/* ============ 选择弹窗 ============ */
+/* ============ 通用选择弹窗 ============ */
 function showChoice(title, desc, options){
     const modal = document.getElementById('choice-modal'); if(!modal) return;
     document.getElementById('choice-title').innerText = title;
@@ -699,7 +1553,7 @@ function showChoice(title, desc, options){
     const list = document.getElementById('choice-list'); list.innerHTML = '';
     (options||[]).forEach(opt=>{
         const item = document.createElement('div');
-        item.className = opt.info ? 'branch-item info' : 'branch-item';
+        item.className = 'ios-option' + (opt.info ? ' info' : '');
         item.innerHTML = `<div class="bn">${opt.label}</div><div class="bd">${opt.desc||''}</div>`;
         if(!opt.info) item.onclick = ()=>{ hideChoice(); if(opt.run) opt.run(); };
         list.appendChild(item);
@@ -710,6 +1564,7 @@ function hideChoice(){
     const modal = document.getElementById('choice-modal'); if(modal) modal.classList.remove('show');
     GS.choiceOpen = false;
 }
+
 function cardAllowedBySubject(card, subject){
     const subj = subject !== undefined ? subject : mainSubject;
     if(!subj) return true;
@@ -724,23 +1579,16 @@ function isChemAgent(card){ return card && CHEM_AGENTS.includes(card.id); }
 /* ============ 牌库初始化 ============ */
 const BASE_DECK_LIST = [
     { id:'safetyWarn',   count:6 },
-    { id:'thermometer',  count:5 },
+    { id:'thermometer',  count:6 },
     { id:'water',        count:6 },
     { id:'beaker',       count:8 },
     { id:'alcoholLamp',  count:6 },
-    { id:'chemTeacher',  count:3 },
-    { id:'physTeacher',  count:3 },
-    { id:'heater',       count:3 },
-    { id:'sarin',        count:1 },
-    { id:'mustard',      count:1 },
-    { id:'hcn',          count:1 },
-    { id:'chlorine',     count:1 },
-    { id:'vx',           count:1 },
-    { id:'bz',           count:1 },
-    { id:'greatPhys',    count:1 },
-    { id:'eternalChem',  count:1 },
+    { id:'chemTeacher',  count:4 },
+    { id:'physTeacher',  count:4 },
+    { id:'heater',       count:5 },
+    { id:'greatPhys',    count:5 },
+    { id:'eternalChem',  count:5 },
 ];
-/* 总数：6+5+6+8+6+3+3+3+1+1+1+1+1+1+1+1 = 48，用水填到 55 */
 function buildDeckForSubject(subject){
     const deck = [];
     BASE_DECK_LIST.forEach(({id, count})=>{
@@ -748,9 +1596,7 @@ function buildDeckForSubject(subject){
         if(!cardAllowedBySubject(card, subject)) return;
         for(let i=0;i<count;i++) deck.push(cloneCard(card));
     });
-    while(deck.length < 55){
-        deck.push(cloneCard(CardDB.water));
-    }
+    while(deck.length < 55) deck.push(cloneCard(CardDB.water));
     shuffle(deck);
     return deck;
 }
@@ -777,15 +1623,17 @@ function drawCard(isPlayer){
 function drawStartingHand(isPlayer, count){
     const deck = isPlayer ? GS.playerDeck : GS.enemyDeck;
     const hand = isPlayer ? GS.playerHand : GS.enemyHand;
-    let goldCount = 0, added = 0, safety = 0;
+    let goldCount = 0, added = 0, safety = 0, waterCount = 0;
     while(added < count && deck.length > 0 && safety < 500){
         safety++;
         const card = deck.shift();
         if(isChemAgent(card)){ deck.push(card); shuffle(deck); continue; }
         if(card.isResearch){ deck.push(card); shuffle(deck); continue; }
         if(card.id === 'icePatch'){ deck.push(card); shuffle(deck); continue; }
+        if(card.id === 'water' && waterCount >= 2){ deck.push(card); shuffle(deck); continue; }
         if(card.rarity === '金' && goldCount >= 1){ deck.push(card); shuffle(deck); continue; }
         if(card.rarity === '金') goldCount++;
+        if(card.id === 'water') waterCount++;
         hand.push(card); added++;
     }
 }
@@ -880,6 +1728,30 @@ function scheduleSnapshot(){
     if(snapshotTimer) return;
     snapshotTimer = setTimeout(()=>{ snapshotTimer = null; pushSnapshot(); }, 80);
 }
+
+/* 动画辅助：在某个格子上触发抖动/受击效果 */
+function pulseCell(x, y, cls, ms){
+    ms = ms || 400;
+    const cell = document.querySelector(`#board .cell[data-x="${x}"][data-y="${y}"]`);
+    if(!cell) return;
+    const target = cell.querySelector('.unit') || cell.querySelector('.hq');
+    if(!target) return;
+    target.classList.add(cls);
+    setTimeout(()=>target.classList.remove(cls), ms);
+}
+/* 伤害飘字 */
+function floatDamage(x, y, amount, isHeal){
+    const cell = document.querySelector(`#board .cell[data-x="${x}"][data-y="${y}"]`);
+    if(!cell) return;
+    const el = document.createElement('div');
+    el.className = 'dmg-float' + (isHeal ? ' heal' : '');
+    el.textContent = (isHeal ? '+' : '-') + Math.abs(amount);
+    el.style.left = '50%';
+    el.style.top = '20%';
+    cell.appendChild(el);
+    setTimeout(()=>el.remove(), 950);
+}
+
 function renderBoard(){
     const b = document.getElementById("board"); if(!b) return;
     b.innerHTML = "";
@@ -887,6 +1759,7 @@ function renderBoard(){
         for(let x=0;x<11;x++){
             const cell = document.createElement("div");
             cell.className = "cell";
+            cell.dataset.x = x; cell.dataset.y = y;
             if(GS.poisonZones.some(z=>Math.abs(z.x-x)<=z.radius && Math.abs(z.y-y)<=z.radius)) cell.classList.add("poison");
             if(GS.fireZones.some(z=>z.x===x&&z.y===y)) cell.classList.add("fire");
             if(GS.radiateZones.some(z=>z.x===x&&z.y===y)) cell.classList.add("radiate");
@@ -946,7 +1819,8 @@ function renderBoard(){
                 if(u.stun) unit.classList.add("stun");
                 if(u.suppress) unit.classList.add("suppress");
                 if(u.hasAttacked) unit.classList.add("attacked");
-                unit.innerText = u.name;
+                unit.innerHTML = `<div class="unit-name">${u.name}</div>
+                    <div class="unit-stats"><span class="unit-atk">${Math.round(u.atk||0)}</span>/<span class="unit-def">${Math.round(u.def||0)}</span></div>`;
                 cell.appendChild(unit);
             }
             b.appendChild(cell);
@@ -954,6 +1828,7 @@ function renderBoard(){
     }
     scheduleSnapshot();
 }
+
 function renderHand(){
     if(GS._inGuestOp) return;
     const area = document.getElementById("hand-area"); if(!area) return;
@@ -971,7 +1846,7 @@ function renderHand(){
         if(GS.controlledFusionBuff && displayCost % 2 === 1) displayCost = Math.max(0, displayCost - 5);
         cost.innerText = displayCost + "K"; el.appendChild(cost);
         const icon = document.createElement("div"); icon.className="card-icon";
-        icon.innerText = card.icon || "📜"; el.appendChild(icon);
+        icon.innerHTML = getCardIconSVG(card); el.appendChild(icon);
         const name = document.createElement("div"); name.className="card-name";
         name.innerText = card.name; el.appendChild(name);
         const type = document.createElement("div"); type.className="card-type";
@@ -1055,21 +1930,85 @@ function renderHand(){
     const hc = document.getElementById("my-hand-count");
     if (hc) hc.innerText = GS.playerHand.length;
 }
+
+/* 【核心修复】强制塞入槽渲染 —— 槽内卡牌可直接使用，无需先移动到手中 */
 function renderForcedSlotUI(){
     for(let i=0;i<2;i++){
         const el = document.getElementById("slot"+(i+1)); if(!el) continue;
         const card = GS.forcedSlot[i];
         if(card){
-            el.classList.add("filled"); el.innerText = card.name;
+            el.classList.add("filled");
+            el.innerHTML = `<div style="font-size:11px;line-height:1.15;font-weight:bold;max-width:100%;overflow:hidden;">${card.name}</div>
+                            <div style="font-size:9px;color:#ffb347;margin-top:2px;">${card.cost}K</div>`;
+            el.title = card.desc || '';
             el.onclick = ()=>{
-                if(GS.forcedSlot[i] && GS.playerHand.length < GS.handMax){
-                    GS.playerHand.push(GS.forcedSlot[i]); GS.forcedSlot[i] = null;
-                    renderForcedSlotUI(); renderHand();
-                } else logP('手牌已满','red');
+                if(net.mode !== 'single' && !net.gameInitialized) return;
+                if(net.mode === 'guest'){ guestUseSlotCard(i); return; }
+                if(!GS.isPlayerTurn || GS.gameOver) return;
+                useSlotCard(i);
             };
-        } else { el.classList.remove("filled"); el.innerText = "槽" + (i+1); el.onclick = null; }
+        } else {
+            el.classList.remove("filled");
+            el.innerText = "槽" + (i+1);
+            el.onclick = null; el.title = '';
+        }
     }
 }
+
+/* 玩家从槽内使用卡牌 */
+function useSlotCard(slotIdx){
+    const card = GS.forcedSlot[slotIdx]; if(!card) return;
+    const cost = effectiveCost(card);
+    if(cost > GS.playerK){ logP('指挥点不足','red'); return; }
+    if(GS.enemySafetyWarningSuppressTurn>0 && (card.attribute==='化学'||card.attribute==='物化')){
+        logP("安全警告生效中","red"); return;
+    }
+    if(card.type === "unit" && card.canDeploy){
+        GS.selectedCardIndex = null;
+        GS.forcedSlotFrom = slotIdx;
+        GS.pendingDeployCard = card;
+        GS.selectMode = "deploy";
+        logP("选择部署位置","yellow"); renderBoard(); return;
+    }
+    if(card.needTarget){
+        GS.selectedCardIndex = null;
+        GS.forcedSlotFrom = slotIdx;
+        GS.pendingDeployCard = card;
+        GS.selectMode = "target";
+        logP("选择目标","yellow"); renderBoard(); return;
+    }
+    GS.playerK -= cost;
+    const ret = card.onCast ? card.onCast.call(card) : true;
+    if(ret === false){ GS.playerK += cost; renderBoard(); syncState(); return; }
+    if(ret !== 'repeat') GS.forcedSlot[slotIdx] = null;
+    resetSelection(); renderForcedSlotUI(); renderHand(); renderBoard(); syncState(); checkGameOver();
+}
+
+/* 客机从槽内使用卡牌 */
+function guestUseSlotCard(slotIdx){
+    if(!GS.isPlayerTurn || GS.gameOver) return;
+    const card = GS.forcedSlot[slotIdx]; if(!card) return;
+    const cost = effectiveCost(card);
+    if(cost > GS.playerK){ logP('指挥点不足','red'); return; }
+    if(card.type === "unit" && card.canDeploy){
+        GS.selectedCardIndex = null;
+        GS.forcedSlotFrom = slotIdx;
+        GS.pendingDeployCard = card;
+        GS.selectMode = "deploy";
+        logP("选择部署位置","yellow"); renderBoard(); return;
+    }
+    if(card.needTarget){
+        GS.selectedCardIndex = null;
+        GS.forcedSlotFrom = slotIdx;
+        GS.pendingDeployCard = card;
+        GS.selectMode = "target";
+        logP("选择目标","yellow"); renderBoard(); return;
+    }
+    sendAction({ type:'useSlot', slotIdx: slotIdx });
+    GS.forcedSlot[slotIdx] = null;
+    renderForcedSlotUI(); renderBoard(); syncState();
+}
+
 function syncState(){
     const setTxt = (id,v)=>{ const e=document.getElementById(id); if(e) e.innerText = v; };
     setTxt("my-hp", Math.max(0, Math.floor(GS.playerHQ.def)));
@@ -1113,7 +2052,11 @@ function syncState(){
 }
 
 /* ============ 交互 ============ */
-function resetSelection(){ GS.selectedCardIndex = null; GS.pendingDeployCard = null; GS.selectMode = null; GS.selectedUnit = null; GS.selectedHQ = null; }
+function resetSelection(){
+    GS.selectedCardIndex = null; GS.pendingDeployCard = null;
+    GS.selectMode = null; GS.selectedUnit = null; GS.selectedHQ = null;
+    GS.forcedSlotFrom = null;
+}
 function effectiveCost(card){
     let c = card.cost;
     if(GS.chemWeaponBuff && card.attribute==='化学') c = Math.max(0, c - 3);
@@ -1158,18 +2101,29 @@ function onCellClick(x,y){
         if(dist === 1){
             if(isEnemyHQ(x,y)){
                 if(u.hasAttacked){ logP('本回合已攻击','red'); return; }
+                pulseCell(su.x, su.y, 'attacking', 350);
+                pulseCell(x, y, 'hit', 500);
+                floatDamage(x, y, u.atk, false);
                 GS.enemyHQ.def = Math.max(0, GS.enemyHQ.def - u.atk);
                 log(`【${u.name}】攻总部-${u.atk}`,'green');
                 u.hasAttacked = true; u.hqAttackCount = (u.hqAttackCount||0) + 1;
                 if(u.hqAttackCount > 2){ log(`攻击总部超2次被消灭`,'red'); GS.field[su.y][su.x] = null; GS.selectedUnit = null; }
+                // 攻击敌方总部：敌方作为受击方，3% 概率获得安全警告（防御反击）
+                tryGrantSafetyWarnToDefender();
                 cleanupDead(); renderBoard(); syncState(); checkGameOver(); return;
             }
             const t = GS.field[y][x];
             if(t && !t.isPlayerUnit){
                 if(u.hasAttacked){ logP('本回合已攻击','red'); return; }
+                pulseCell(su.x, su.y, 'attacking', 350);
+                pulseCell(x, y, 'hit', 500);
+                floatDamage(x, y, u.atk, false);
                 dealDamage(t, u.atk);
                 log(`【${u.name}】攻【${t.name}】-${u.atk}`,'green');
-                u.hasAttacked = true; cleanupDead(); renderBoard(); syncState(); checkGameOver(); return;
+                u.hasAttacked = true;
+                // 敌方单位受击，3% 概率获得安全警告
+                tryGrantSafetyWarnToDefender();
+                cleanupDead(); renderBoard(); syncState(); checkGameOver(); return;
             }
             if(!t && !isHQ(x,y)){
                 if(GS.playerK < 1){ logP('指挥点不足','red'); GS.selectedUnit = null; renderBoard(); return; }
@@ -1183,10 +2137,14 @@ function onCellClick(x,y){
     }
     if(GS.selectMode === "deploy" && GS.pendingDeployCard){
         if(!inMyDeployZone(x) || GS.field[y][x] || isHQ(x,y)){ logP("只能部署在己方区域空格","red"); return; }
-        const card = GS.pendingDeployCard, cardIdx = GS.selectedCardIndex;
+        const card = GS.pendingDeployCard;
+        const slotFrom = GS.forcedSlotFrom;
+        const cardIdx = GS.selectedCardIndex;
         const cost = effectiveCost(card);
         if(cost > GS.playerK){ logP("指挥点不足","red"); return; }
-        GS.playerK -= cost; GS.playerHand.splice(cardIdx, 1);
+        GS.playerK -= cost;
+        if(slotFrom !== null && slotFrom !== undefined){ GS.forcedSlot[slotFrom] = null; renderForcedSlotUI(); }
+        else { GS.playerHand.splice(cardIdx, 1); }
         const unit = {
             id:card.id, name:card.name, atk:card.atk, def:card.def, defMax:card.defMax,
             attribute:card.attribute, rarity:card.rarity, isPlayerUnit:true,
@@ -1197,10 +2155,15 @@ function onCellClick(x,y){
         if(GS.controlledFusionBuff && cost % 2 === 0){ unit.atk += 3; unit.def += 3; unit.defMax += 3; }
         GS.field[y][x] = unit;
         if(card.onDeploy) card.onDeploy.call(unit);
-        resetSelection(); renderHand(); renderBoard(); syncState(); checkGameOver(); return;
+        resetSelection(); renderHand(); renderBoard(); syncState(); checkGameOver();
+        // 部署动画
+        setTimeout(()=>pulseCell(x, y, 'deploy-anim', 500), 20);
+        return;
     }
     if(GS.selectMode === "target" && GS.pendingDeployCard){
-        const card = GS.pendingDeployCard, cardIdx = GS.selectedCardIndex;
+        const card = GS.pendingDeployCard;
+        const slotFrom = GS.forcedSlotFrom;
+        const cardIdx = GS.selectedCardIndex;
         const cost = effectiveCost(card);
         if(cost > GS.playerK){ logP("指挥点不足","red"); return; }
         if(GS.enemySafetyWarningSuppressTurn>0 && (card.attribute==='化学'||card.attribute==='物化')){ logP("安全警告生效中","red"); return; }
@@ -1208,7 +2171,9 @@ function onCellClick(x,y){
         const ret = card.onCast ? card.onCast.call(card, x, y) : true;
         if(ret === false){ GS.playerK += cost; resetSelection(); renderHand(); renderBoard(); syncState(); return; }
         if(ret === 'repeat'){ resetSelection(); renderHand(); renderBoard(); syncState(); return; }
-        GS.playerHand.splice(cardIdx,1); resetSelection();
+        if(slotFrom !== null && slotFrom !== undefined){ GS.forcedSlot[slotFrom] = null; renderForcedSlotUI(); }
+        else { GS.playerHand.splice(cardIdx,1); }
+        resetSelection();
         if(GS.enemyAc220vTurn > 0){
             GS.playerHQ.def = Math.max(0, GS.playerHQ.def - 1);
             forEachUnit(u=>{ if(u.isPlayerUnit) u.def = Math.max(0, u.def - 2); });
@@ -1235,6 +2200,7 @@ function beginCardUse(idx){
     if(cost > GS.playerK){ logP("指挥点不足","red"); return; }
     if(GS.selectedCardIndex === idx){ resetSelection(); renderHand(); renderBoard(); return; }
     GS.selectedCardIndex = idx; GS.pendingDeployCard = card;
+    GS.forcedSlotFrom = null;
     if(card.type === "unit" && card.canDeploy){ GS.selectMode = "deploy"; logP("选择部署位置","yellow"); }
     else if(card.needTarget){ GS.selectMode = "target"; logP("选择目标","yellow"); }
     else {
@@ -1361,13 +2327,13 @@ function openBranchChoice(ids, title){
     ids.forEach(id=>{
         const card = CardDB[id]; if(!card) return;
         if(!cardAllowedBySubject(card)) return;
-        const item = document.createElement("div"); item.className = "branch-item";
-        item.innerHTML = `<div class="bn">${card.icon||''} ${card.name}</div><div class="bd">${card.desc||''}</div>
-            <div class="bd" style="margin-top:6px;color:#ffb347;">费用：${card.cost}K</div>`;
+        const item = document.createElement("div"); item.className = "ios-option";
+        item.innerHTML = `<div class="bn">${card.name}</div><div class="bd">${card.desc||''}</div>
+            <div class="bd" style="margin-top:4px;color:#ffb347;">费用：${card.cost}K</div>`;
         item.onclick = ()=>{ modal.classList.remove("show"); addCardToHand(cloneCard(card), true); logP(`获得【${card.name}】`,'green'); renderHand(); };
         list.appendChild(item);
     });
-    if(list.children.length === 0) list.innerHTML = `<div class="branch-item"><div class="bd">无可选分支</div></div>`;
+    if(list.children.length === 0) list.innerHTML = `<div class="ios-option info"><div class="bd">无可选分支</div></div>`;
     modal.classList.add("show");
 }
 function showSubjectChoice(callback){
@@ -1379,8 +2345,8 @@ function showSubjectChoice(callback){
         { id:'chemistry', name:'化学', icon:'🧪', desc:'只能携带化学系金卡' }
     ];
     choices.forEach(c=>{
-        const item = document.createElement("div"); item.className = "branch-item";
-        item.innerHTML = `<div class="bn">${c.icon} ${c.name}</div><div class="bd">${c.desc}</div>`;
+        const item = document.createElement("div"); item.className = "ios-option";
+        item.innerHTML = `<div class="bn">${c.name}</div><div class="bd">${c.desc}</div>`;
         item.onclick = ()=>{ mainSubject = c.id; modal.classList.remove("show"); if(callback) callback(); };
         list.appendChild(item);
     });
@@ -1523,7 +2489,7 @@ function settleStartOfTurn(isPlayer){
             GS.playerK = GS.playerKMax;
             drawCard(true); drawCard(true);
         } else {
-            if(GS.playerKMax < 12) GS.playerKMax += 1;
+            if(GS.playerKMax < 15) GS.playerKMax += 1;
             GS.playerK = GS.playerKMax;
         }
         GS.playerHQ.hasMoved = false;
@@ -1533,7 +2499,7 @@ function settleStartOfTurn(isPlayer){
             GS.enemyKMax = Math.max(GS.enemyKMax, 24);
             GS.enemyK = GS.enemyKMax;
         } else {
-            if(GS.enemyKMax < 12) GS.enemyKMax += 1;
+            if(GS.enemyKMax < 15) GS.enemyKMax += 1;
             GS.enemyK = GS.enemyKMax;
         }
         GS.enemyHQ.hasMoved = false;
@@ -1587,6 +2553,8 @@ function unitAttack(u, tx, ty){
         log(`敌方【${u.name}】攻击我方总部 -${u.atk}`,'red');
         u.hqAttackCount = (u.hqAttackCount||0) + 1;
         if(u.hqAttackCount > 2){ log(`敌方单位攻击总部超2次被消灭`,'red'); forEachUnit((unit,ux,uy)=>{ if(unit === u) GS.field[uy][ux] = null; }); }
+        // 我方受击，3% 概率获得安全警告
+        tryGrantSafetyWarnToDefender();
     } else if(isEnemyHQ(tx,ty)){
         GS.enemyHQ.def = Math.max(0, GS.enemyHQ.def - u.atk);
         log(`我方【${u.name}】攻击敌方总部 -${u.atk}`,'green');
@@ -1665,7 +2633,13 @@ function enemyTurn(){
         const hqDist = Math.abs(GS.playerHQ.x - x) + Math.abs(GS.playerHQ.y - y);
         if(hqDist < minDist){ minDist = hqDist; target = {x:GS.playerHQ.x, y:GS.playerHQ.y, hq:true}; }
         if(target && minDist === 1){
-            if(!u.hasAttacked){ unitAttack(u, target.x, target.y); u.hasAttacked = true; }
+            if(!u.hasAttacked){
+                pulseCell(x, y, 'attacking', 350);
+                pulseCell(target.x, target.y, 'hit', 500);
+                floatDamage(target.x, target.y, u.atk, false);
+                unitAttack(u, target.x, target.y);
+                u.hasAttacked = true;
+            }
         } else if(target && minDist > 1){
             const dx = Math.sign(target.x - x), dy = Math.sign(target.y - y);
             let nx = x + dx, ny = y + dy;
@@ -1754,7 +2728,7 @@ function startGame(){
     GS.physLabActive = false; GS.enemyPhysLabActive = false;
     GS.chemWeaponBuff = false; GS.enemyChemWeaponBuff = false;
     GS.selectedCardIndex = null; GS.pendingDeployCard = null; GS.selectMode = null;
-    GS.selectedUnit = null; GS.selectedHQ = null;
+    GS.selectedUnit = null; GS.selectedHQ = null; GS.forcedSlotFrom = null;
     GS.castByEnemy = false; GS.choiceOpen = false; GS.lastDragEndAt = 0; GS.icePatchFromHeat = false;
     GS.gameOver = false; GS.pendingEndTurn = false;
     GS.logQueue = [];
@@ -1822,7 +2796,6 @@ function getSupabase() { return supabaseClient; }
 
 async function ensureSupabase() {
   if (supabaseClient) return supabaseClient;
-  // 等待 <script> 加载（同步 script 标签通常会立刻可用，但保险起见）
   let tries = 0;
   while ((!window.supabase || !window.supabase.createClient) && tries < 50) {
     await new Promise(r => setTimeout(r, 100));
@@ -1936,8 +2909,8 @@ async function createRoom() {
     const { error } = await sb.from('game_rooms').insert({
       code, host_name: '房主', guest_name: '', guest_ready: false,
       started: false, host_ping: now, guest_ping: 0, updated_at: now });
-    if (error) { alert('创建房间失败：' + error.message); return; }
-  } catch (e) { alert('创建房间出错：' + e.message); return; }
+    if (error) { showToast('创建房间失败：' + error.message, 'error'); return; }
+  } catch (e) { showToast('创建房间出错：' + e.message, 'error'); return; }
   net.roomCode = code; net.isHost = true; net.mode = 'host'; net.inRoom = true;
   net.hostNameConnected = true;
   net.guestName = ''; net.guestReady = false; net.myReady = false;
@@ -1951,20 +2924,20 @@ async function createRoom() {
 }
 function joinRoomByCode() {
   const code = ($('lobby-search').value || '').trim().toUpperCase();
-  if (!code || code.length < 4) { alert('请输入有效的房间码'); return; }
+  if (!code || code.length < 4) { showToast('请输入有效的房间码', 'warn'); return; }
   joinRoom(code);
 }
 async function joinRoom(code) {
   const sb = await ensureSupabase(); if (!sb) return;
   const { data: room, error } = await sb.from('game_rooms').select('*').eq('code', code).maybeSingle();
-  if (error || !room) { alert('房间不存在或已关闭'); return; }
-  if (Date.now() - (room.host_ping || 0) > 20000) { alert('房主已离线'); return; }
-  if (room.started) { alert('该房间正在对局中'); return; }
+  if (error || !room) { showToast('房间不存在或已关闭', 'error'); return; }
+  if (Date.now() - (room.host_ping || 0) > 20000) { showToast('房主已离线', 'error'); return; }
+  if (room.started) { showToast('该房间正在对局中', 'warn'); return; }
   const guestActive = room.guest_name && (Date.now() - (room.guest_ping || 0) < 8000);
-  if (guestActive) { alert('房间已满'); return; }
+  if (guestActive) { showToast('房间已满', 'warn'); return; }
   const now = Date.now();
   const { error: upErr } = await sb.from('game_rooms').update({ guest_name: '玩家2', guest_ready: false, guest_ping: now }).eq('code', code);
-  if (upErr) { alert('加入失败：' + upErr.message); return; }
+  if (upErr) { showToast('加入失败：' + upErr.message, 'error'); return; }
   net.roomCode = code; net.isHost = false; net.mode = 'guest'; net.inRoom = true;
   net.seenEventIds = new Set();
   net.hostNameConnected = false;
@@ -2032,9 +3005,7 @@ async function pollRoom() {
           if (net._guestMiss >= 5 && !net.disconnectShown) {
             showDisconnect('对手已离开对局<br>点击下方按钮返回主菜单');
           }
-        } else {
-          net._guestMiss = 0;
-        }
+        } else { net._guestMiss = 0; }
       }
     } else {
       const hostActive = (now - (room.host_ping || 0)) < 20000;
@@ -2045,9 +3016,7 @@ async function pollRoom() {
         if (net._hostMiss >= 5 && !net.disconnectShown) {
           showDisconnect('与房主的连接已断开<br>点击下方按钮返回主菜单');
         }
-      } else {
-        net._hostMiss = 0;
-      }
+      } else { net._hostMiss = 0; }
     }
     const cutoff = Date.now() - 60000;
     const { data: events } = await sb.from('game_events').select('*')
@@ -2082,11 +3051,8 @@ function handleRoomMessage(m) {
   if (!m || m.from === net.myId) return;
   switch (m.t) {
     case 'ready':
-      if (net.isHost) {
-        net.guestReady = !!m.ready;
-        renderRoomScreen();
-        setRoomMsg(m.ready ? '客机已准备，可开始' : '客机取消了准备');
-      }
+      if (net.isHost) { net.guestReady = !!m.ready; renderRoomScreen();
+        setRoomMsg(m.ready ? '客机已准备，可开始' : '客机取消了准备'); }
       break;
     case 'start':
       if (!net.isHost && !net.gameInitialized) {
@@ -2129,12 +3095,8 @@ function handleRoomMessage(m) {
       break;
     case 'result':
       if (!net.isHost) {
-        GS.gameOver = true;
-        net.started = false;
-        net.gameInitialized = false;
-        if (!document.getElementById('result-modal').classList.contains('show')) {
-          showResultModal(!!m.win);
-        }
+        GS.gameOver = true; net.started = false; net.gameInitialized = false;
+        if (!document.getElementById('result-modal').classList.contains('show')) showResultModal(!!m.win);
       }
       break;
     case 'rematch':
@@ -2143,8 +3105,7 @@ function handleRoomMessage(m) {
       break;
     case 'restart':
       if (!net.isHost) {
-        net.started = true;
-        net.hostRematch = net.guestRematch = false;
+        net.started = true; net.hostRematch = net.guestRematch = false;
         document.getElementById('result-modal').classList.remove('show');
         $('room-screen').style.display = 'none';
         $('game-screen').style.display = 'block';
@@ -2153,13 +3114,8 @@ function handleRoomMessage(m) {
       break;
     case 'leave':
       if (net.isHost && m.isGuest) {
-        if (net.gameInitialized) {
-          if (!net.disconnectShown) showDisconnect('对手已离开对局<br>点击下方按钮返回主菜单');
-        } else {
-          net.guestName = ''; net.guestReady = false;
-          renderRoomScreen();
-          setRoomMsg('客机已离开房间', '#ff9a9a');
-        }
+        if (net.gameInitialized) { if (!net.disconnectShown) showDisconnect('对手已离开对局<br>点击下方按钮返回主菜单'); }
+        else { net.guestName = ''; net.guestReady = false; renderRoomScreen(); setRoomMsg('客机已离开房间', '#ff9a9a'); }
       } else if (!net.isHost && m.isHost) {
         if (!net.disconnectShown) showDisconnect('房主已关闭房间<br>点击下方按钮返回主菜单');
       }
@@ -2320,6 +3276,8 @@ function buildSnapshot(){
         radiateZones: GS.radiateZones.map(z=>({x:10-z.x, y:z.y, duration:z.duration})),
         poisonZones: GS.poisonZones.map(z=>({x:10-z.x, y:z.y, radius:z.radius, duration:z.duration, type:z.type})),
         waterZones: (GS.waterZones||[]).map(z=>({x:10-z.x, y:z.y, duration:z.duration})),
+        // 槽位也镜像给客机
+        forcedSlot: [GS.forcedSlot[0], GS.forcedSlot[1]],
         logQueue: (GS.logQueue||[]).slice(),
         gameOver: GS.gameOver };
 }
@@ -2346,6 +3304,11 @@ function applySnapshot(d){
     GS.playerDeck = new Array(d.playerDeckCount||0);
     GS.enemyDeck = new Array(d.enemyDeckCount||0);
     GS.playerWater = 0; GS.beakerWater = 0; GS.cannonWater = 0;
+    // 同步强制塞入槽
+    if (d.forcedSlot) {
+        GS.forcedSlot[0] = d.forcedSlot[0] || null;
+        GS.forcedSlot[1] = d.forcedSlot[1] || null;
+    }
     GS.gameOver = !!d.gameOver;
     if(d.logQueue && d.logQueue.length > 0){
         const logEl = document.getElementById('log');
@@ -2358,7 +3321,7 @@ function applySnapshot(d){
         logEl.scrollTop = logEl.scrollHeight;
     }
     resetSelection();
-    renderBoard(); renderHand(); syncState();
+    renderBoard(); renderHand(); renderForcedSlotUI(); syncState();
     if (!wasGameOver && GS.gameOver && !document.getElementById('result-modal').classList.contains('show')) {
         const isWin = GS.enemyHQ.def <= 0;
         showResultModal(isWin);
@@ -2373,6 +3336,7 @@ function guestCardClick(idx){
     if(cost > GS.playerK){ logP('指挥点不足','red'); return; }
     if(GS.selectedCardIndex === idx){ resetSelection(); renderHand(); renderBoard(); return; }
     GS.selectedCardIndex = idx; GS.pendingDeployCard = card;
+    GS.forcedSlotFrom = null;
     if(card.type === 'unit' && card.canDeploy){ GS.selectMode = 'deploy'; logP('选择部署位置','yellow'); }
     else if(card.needTarget){ GS.selectMode = 'target'; logP('选择目标','yellow'); }
     else { sendAction({ type:'cast', idx }); resetSelection(); }
@@ -2381,9 +3345,7 @@ function guestCardClick(idx){
 function openGuestWaterChoice(idx){
     const hasBeaker = GS.playerHand.some(c => c.id === 'beaker');
     const hasCannon = GS.playerHand.some(c => c.id === 'airCannon');
-    const opts = [
-        { label:'💧 直接打出', desc:'储水+300ml，友方全体+3', run:()=>sendAction({type:'guestOp', fn:'beginCardUse', args:[idx]}) }
-    ];
+    const opts = [ { label:'💧 直接打出', desc:'储水+300ml，友方全体+3', run:()=>sendAction({type:'guestOp', fn:'beginCardUse', args:[idx]}) } ];
     if(hasBeaker) opts.push({ label:'⊕ 合成空气内能炮', desc:'消耗【水】+【密封塞烧杯】', run:()=>sendAction({type:'guestOp', fn:'tryCombineWaterBeaker', args:[idx]}) });
     if(hasBeaker) opts.push({ label:'🧪 灌入烧杯', desc:'烧杯+300ml', run:()=>sendAction({type:'guestOp', fn:'playWaterInto', args:[idx, 'beakerWater']}) });
     if(hasCannon) opts.push({ label:'💨 装填炮', desc:'炮+300ml', run:()=>sendAction({type:'guestOp', fn:'playWaterInto', args:[idx, 'cannonWater']}) });
@@ -2414,12 +3376,22 @@ function guestCellClick(x,y){
     }
     if(GS.selectMode === 'deploy' && GS.pendingDeployCard){
         if(!inMyDeployZone(x) || GS.field[y][x] || isHQ(x,y)){ logP('只能部署在己方区域空格','red'); return; }
-        sendAction({ type:'deploy', idx: GS.selectedCardIndex, x, y });
-        resetSelection(); renderHand(); renderBoard(); return;
+        if(GS.forcedSlotFrom !== null && GS.forcedSlotFrom !== undefined){
+            sendAction({ type:'deployFromSlot', slotIdx: GS.forcedSlotFrom, x, y });
+            GS.forcedSlot[GS.forcedSlotFrom] = null;
+        } else {
+            sendAction({ type:'deploy', idx: GS.selectedCardIndex, x, y });
+        }
+        resetSelection(); renderForcedSlotUI(); renderHand(); renderBoard(); return;
     }
     if(GS.selectMode === 'target' && GS.pendingDeployCard){
-        sendAction({ type:'cast', idx: GS.selectedCardIndex, x, y });
-        resetSelection(); renderHand(); renderBoard(); return;
+        if(GS.forcedSlotFrom !== null && GS.forcedSlotFrom !== undefined){
+            sendAction({ type:'castFromSlot', slotIdx: GS.forcedSlotFrom, x, y });
+            GS.forcedSlot[GS.forcedSlotFrom] = null;
+        } else {
+            sendAction({ type:'cast', idx: GS.selectedCardIndex, x, y });
+        }
+        resetSelection(); renderForcedSlotUI(); renderHand(); renderBoard(); return;
     }
     const u = GS.field[y][x];
     if(u && u.isPlayerUnit && !u.stun){ GS.selectedUnit = {x,y}; logP(`选中【${u.name}】`,'yellow'); renderBoard(); }
@@ -2451,6 +3423,27 @@ function hostHandleGuestAction(a){
             log(`客机部署【${card.name}】`,'red');
             break;
         }
+        case 'deployFromSlot': {
+            const card = GS.forcedSlot[a.slotIdx];
+            if(!card || card.type !== 'unit' || !card.canDeploy) return;
+            const x = 10 - a.x, y = a.y;
+            if(!inEnemyDeployZone(x) || GS.field[y][x] || isHQ(x,y)) return;
+            const c = card.cost||0;
+            if(c > GS.enemyK) return;
+            GS.enemyK -= c;
+            const unit = {
+                id:card.id, name:card.name, atk:card.atk, def:card.def, defMax:card.defMax,
+                attribute:card.attribute, rarity:card.rarity, isPlayerUnit:false,
+                stun:false, suppress:false, immune:false, radiate:0, nitroGlycerin:0,
+                cannotBeSuppressed:false, poison:{}, fireTurns:0, gasSmoke:false, gasSmokeCooldown:0, gasSmokeAftermath:0,
+                hasAttacked:false, hqAttackCount:0
+            };
+            GS.field[y][x] = unit;
+            if(card.onDeploy) card.onDeploy.call(unit);
+            GS.forcedSlot[a.slotIdx] = null;
+            log(`客机部署【${card.name}】（槽）`,'red');
+            break;
+        }
         case 'cast': {
             const card = GS.enemyHand[a.idx];
             if(!card || card.type === 'unit') return;
@@ -2471,6 +3464,43 @@ function hostHandleGuestAction(a){
                 forEachUnit(u=>{ if(!u.isPlayerUnit) u.def = Math.max(0, u.def - 2); });
                 cleanupDead();
             }
+            break;
+        }
+        case 'castFromSlot': {
+            const card = GS.forcedSlot[a.slotIdx];
+            if(!card || card.type === 'unit') return;
+            const c = card.cost||0;
+            if(c > GS.enemyK) return;
+            const x = a.x === undefined ? 0 : 10 - a.x;
+            const y = a.y === undefined ? 0 : a.y;
+            GS.enemyK -= c;
+            GS.castByEnemy = true;
+            let ret;
+            try { ret = withGuestView(() => card.onCast ? card.onCast.call(card, x, y) : true); }
+            finally { GS.castByEnemy = false; }
+            if(ret === false){ GS.enemyK += c; return; }
+            log(`客机打出【${card.name}】（槽）`,'red');
+            if(ret !== 'repeat') GS.forcedSlot[a.slotIdx] = null;
+            if(GS.ac220vTurn > 0){
+                GS.enemyHQ.def = Math.max(0, GS.enemyHQ.def - 1);
+                forEachUnit(u=>{ if(!u.isPlayerUnit) u.def = Math.max(0, u.def - 2); });
+                cleanupDead();
+            }
+            break;
+        }
+        case 'useSlot': {
+            const card = GS.forcedSlot[a.slotIdx];
+            if(!card) return;
+            const c = card.cost||0;
+            if(c > GS.enemyK) return;
+            GS.enemyK -= c;
+            GS.castByEnemy = true;
+            let ret;
+            try { ret = withGuestView(() => card.onCast ? card.onCast.call(card) : true); }
+            finally { GS.castByEnemy = false; }
+            if(ret === false){ GS.enemyK += c; return; }
+            log(`客机从槽打出【${card.name}】`,'red');
+            if(ret !== 'repeat') GS.forcedSlot[a.slotIdx] = null;
             break;
         }
         case 'guestOp': {
@@ -2501,9 +3531,14 @@ function hostHandleGuestAction(a){
             if(Math.abs(ux-x) + Math.abs(uy-y) !== 1) return;
             const t = GS.field[y][x];
             if(!t || t.isPlayerUnit) return;
+            pulseCell(ux, uy, 'attacking', 350);
+            pulseCell(x, y, 'hit', 500);
+            floatDamage(x, y, u.atk, false);
             dealDamage(t, u.atk);
             u.hasAttacked = true;
             log(`客机【${u.name}】攻【${t.name}】-${u.atk}`,'red');
+            // 我方受击，3% 概率获得安全警告
+            tryGrantSafetyWarnToDefender();
             break;
         }
         case 'attackHQ': {
@@ -2511,11 +3546,15 @@ function hostHandleGuestAction(a){
             const u = GS.field[uy][ux];
             if(!u || u.isPlayerUnit || u.hasAttacked) return;
             if(Math.abs(GS.playerHQ.x-ux) + Math.abs(GS.playerHQ.y-uy) !== 1) return;
+            pulseCell(ux, uy, 'attacking', 350);
+            pulseCell(GS.playerHQ.x, GS.playerHQ.y, 'hit', 500);
+            floatDamage(GS.playerHQ.x, GS.playerHQ.y, u.atk, false);
             GS.playerHQ.def = Math.max(0, GS.playerHQ.def - u.atk);
             u.hasAttacked = true;
             u.hqAttackCount = (u.hqAttackCount||0) + 1;
             log(`客机【${u.name}】攻击我方总部 -${u.atk}`,'red');
             if(u.hqAttackCount > 2){ log(`客机单位攻击总部超2次被消灭`,'red'); GS.field[uy][ux] = null; }
+            tryGrantSafetyWarnToDefender();
             break;
         }
         case 'endTurn': {
@@ -2531,6 +3570,19 @@ function hostHandleGuestAction(a){
     pushSnapshot();
 }
 
+/* ============ 致谢渲染 ============ */
+function buildCredits() {
+  const box = document.getElementById('credits-content');
+  if (!box) return;
+  box.innerHTML = '';
+  CREDITS_DATA.forEach(row => {
+    const div = document.createElement('div');
+    div.className = 'credits-row';
+    div.innerHTML = `<b>${row.role}</b><span>${row.people.join('　')}</span>`;
+    box.appendChild(div);
+  });
+}
+
 /* ============ 事件绑定 ============ */
 function bindAllEvents() {
   const $id = (id) => document.getElementById(id);
@@ -2541,6 +3593,25 @@ function bindAllEvents() {
     el.addEventListener(ev, fn);
     el.__bound = true;
   };
+
+  // 主菜单鼠标跟随光斑
+  const mainMenuEl = $id('main-menu');
+  if (mainMenuEl && !mainMenuEl.__parallaxBound) {
+    mainMenuEl.__parallaxBound = true;
+    let raf = null;
+    mainMenuEl.addEventListener('mousemove', function(e){
+      if(raf) return;
+      raf = requestAnimationFrame(()=>{
+        raf = null;
+        const rect = mainMenuEl.getBoundingClientRect();
+        const mx = ((e.clientX - rect.left) / rect.width * 100).toFixed(2) + '%';
+        const my = ((e.clientY - rect.top) / rect.height * 100).toFixed(2) + '%';
+        mainMenuEl.style.setProperty('--mx', mx);
+        mainMenuEl.style.setProperty('--my', my);
+      });
+    });
+  }
+
   safeOn("btn-local", "click", async function(){
     net.mode = 'single';
     $id("main-menu").style.display = "none";
@@ -2548,6 +3619,18 @@ function bindAllEvents() {
     showSubjectChoice(function(){ startGame(); });
   });
   safeOn("btn-online", "click", openLobby);
+  safeOn("btn-credits", "click", function(){
+    buildCredits();
+    $id("credits-modal").classList.add("show");
+  });
+  safeOn("btn-credits-close", "click", function(){
+    $id("credits-modal").classList.remove("show");
+  });
+  const cm = $id("credits-modal");
+  if (cm && !cm.__bound) {
+    cm.addEventListener("click", function(e){ if (e.target === cm) cm.classList.remove("show"); });
+    cm.__bound = true;
+  }
   safeOn("btn-lobby-back", "click", function(){
     stopLobbyPolling();
     $id("lobby-screen").style.display = "none";
@@ -2567,7 +3650,9 @@ function bindAllEvents() {
   });
   safeOn("btn-room-ready", "click", toggleReady);
   safeOn("btn-room-start", "click", hostStartGame);
-  safeOn("btn-room-leave", "click", function(){ leaveRoom(); });
+  safeOn("btn-room-leave", "click", function(){
+    showConfirm('离开房间', '确定要离开当前房间吗？', ()=>leaveRoom(), '离开', '取消');
+  });
   safeOn("btn-retry", "click", function(){ $id("result-modal").classList.remove("show"); startGame(); });
   safeOn("btn-continue", "click", function(){
     $id("result-modal").classList.remove("show");
@@ -2580,19 +3665,20 @@ function bindAllEvents() {
   safeOn("btn-leave-room", "click", function(){ leaveRoom(); });
   safeOn("btn-back-menu", "click", function(){
     if(net.mode === 'host' || net.mode === 'guest'){
-      if(confirm("离开房间？")){ leaveRoom(); }
+      showConfirm('离开房间', '确定要离开当前房间吗？对局将无法继续。', ()=>{ leaveRoom(); }, '离开', '取消');
       return;
     }
-    if(confirm("返回主菜单？")){
+    showConfirm('返回主菜单', '确定要返回主菜单吗？当前对局进度将丢失。', ()=>{
       $id("game-screen").style.display = "none";
       $id("main-menu").style.display = "flex";
       $id("result-modal").classList.remove("show");
       $id("branch-modal").classList.remove("show");
       $id("draw-modal").classList.remove("show");
       $id("choice-modal").classList.remove("show");
+      $id("confirm-modal").classList.remove("show");
       mainSubject = null;
       net.mode = 'single';
-    }
+    }, '返回', '取消');
   });
   safeOn("btn-end-turn", "click", endTurn);
   safeOn("btn-choice-cancel", "click", hideChoice);
