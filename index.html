@@ -913,6 +913,7 @@ button:focus-visible,input:focus-visible,.mode-btn:focus-visible,.ios-option:foc
 
 /* 对局桌面与信息层级 */
 #game-screen{width:100%;height:100vh;height:100dvh;background:var(--bg);}
+.game-stage{position:absolute;inset:0;}
 .game-bg{
     background:radial-gradient(circle at 50% 40%,rgba(212,184,121,0.035),transparent 50%),linear-gradient(155deg,#141518,#0a0b0d 70%);animation:none;
 }
@@ -1167,29 +1168,28 @@ button:focus-visible,input:focus-visible,.mode-btn:focus-visible,.ios-option:foc
     .room-code-line{flex-wrap:wrap;gap:8px;}.room-code-line b{font-size:23px;letter-spacing:0.24em;}
 }
 
-@media(max-height:680px){
-    body{overflow-y:auto;}
-    #main-menu{justify-content:flex-start;padding-top:24px;}
-    .title-main{font-size:38px;}
-    .title-sub{margin-top:6px;}
-    .menu-modes{margin-top:22px;margin-bottom:64px;}
-    .mode-btn,.mode-btn.local,.mode-btn.online{height:140px;}
-    .mode-icon{width:40px;height:40px;margin-bottom:8px;}
-    .mode-icon svg{width:24px;height:24px;}
-    .mode-name{font-size:18px;}
-    #game-screen{height:680px;min-height:680px;}
-    .table-surface{height:calc(100% - 20px);}
-    .left-panel{max-height:310px;}
-    .enemy-area{top:62px;}
-    .battle-grid{top:290px;width:min(46vw,340px);height:auto;}
-    .log{height:150px;min-height:100px;}
-}
 @media(max-width:720px) and (max-height:680px){
     #game-screen{height:740px;min-height:740px;}
     .left-panel{max-height:none;}
     .enemy-area{top:160px;}
     .battle-grid{top:194px;width:min(calc(100vw - 20px),280px);}
     .log{height:100px;min-height:0;}
+}
+
+/* 桌面端固定设计画布，按视口等比缩放，整局无需滚动 */
+@media(min-width:1101px), (min-width:721px) and (max-height:700px){
+    #game-screen{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}
+    .game-stage{
+        inset:auto;left:50%;top:50%;width:1280px;height:840px;
+        transform:translate(-50%,-50%) scale(var(--game-scale,1));transform-origin:center center;
+    }
+    .table-surface{width:1180px;height:680px;}
+    .top-bar{max-width:none;}
+    .left-panel{left:16px;width:174px;max-height:500px;}
+    .ui-side-panel{right:16px;width:222px;}
+    .battle-grid{width:540px;}
+    .hand-wrap{width:900px;}
+    .log{height:260px;}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -1324,41 +1324,43 @@ if (!window.supabase || !window.supabase.createClient) {
     </div>
 </div>
 <div id="game-screen">
-    <div class="game-bg"></div>
-    <div class="table-surface"><div class="table-inner"></div></div>
-    <div class="top-bar">
-        <div class="title">学好数理化</div>
-        <div>回合 <span id="turn-num">1</span></div>
-        <div id="phase-text">我方行动</div>
-        <div id="main-subject-hint" style="color:#ffb347;font-size:12px;"></div>
-        <button id="btn-back-menu">返回主菜单</button>
-    </div>
-    <div class="left-panel">
-        <div class="info-block">
-            <div class="side-header"><div class="avatar enemy-avatar">AI</div><span class="side-label">敌方</span></div>
-            <div class="info-row"><span class="info-label">温度</span><span class="info-value" id="en-temp">37.2℃</span></div>
-            <div class="info-row"><span class="info-label">总部</span><span class="info-value"><span id="en-hp">30</span>/<span id="en-hpmax">30</span></span></div>
-            <div class="info-row"><span class="info-label">牌库</span><span class="info-value" id="en-deck">0</span></div>
+    <div class="game-stage">
+        <div class="game-bg"></div>
+        <div class="table-surface"><div class="table-inner"></div></div>
+        <div class="top-bar">
+            <div class="title">学好数理化</div>
+            <div>回合 <span id="turn-num">1</span></div>
+            <div id="phase-text">我方行动</div>
+            <div id="main-subject-hint" style="color:#ffb347;font-size:12px;"></div>
+            <button id="btn-back-menu">返回主菜单</button>
         </div>
-        <div class="info-block">
-            <div class="side-header"><div class="avatar player-avatar">我</div><span class="side-label">玩家</span></div>
-            <div class="info-row"><span class="info-label">温度</span><span class="info-value" id="my-temp">37.2℃</span></div>
-            <div class="info-row"><span class="info-label">总部</span><span class="info-value"><span id="my-hp">30</span>/<span id="my-hpmax">30</span></span></div>
-            <div class="info-row"><span class="info-label">指挥点</span><span class="info-value"><span id="my-k">1</span>/<span id="my-kmax">1</span></span></div>
-            <div class="info-row"><span class="info-label">牌库</span><span class="info-value" id="my-deck-wrap"><span id="my-deck">55</span>/<span id="my-deckmax">55</span></span></div>
-            <div class="info-row"><span class="info-label">手牌</span><span class="info-value"><span id="my-hand-count">0</span>/10</span></div>
-            <div class="info-row"><span class="info-label">水</span><span class="info-value" style="font-size:12px;">储<span id="water-view">0</span> 杯<span id="beaker-view">0</span> 炮<span id="cannon-view">0</span>ml</span></div>
+        <div class="left-panel">
+            <div class="info-block">
+                <div class="side-header"><div class="avatar enemy-avatar">AI</div><span class="side-label">敌方</span></div>
+                <div class="info-row"><span class="info-label">温度</span><span class="info-value" id="en-temp">37.2℃</span></div>
+                <div class="info-row"><span class="info-label">总部</span><span class="info-value"><span id="en-hp">30</span>/<span id="en-hpmax">30</span></span></div>
+                <div class="info-row"><span class="info-label">牌库</span><span class="info-value" id="en-deck">0</span></div>
+            </div>
+            <div class="info-block">
+                <div class="side-header"><div class="avatar player-avatar">我</div><span class="side-label">玩家</span></div>
+                <div class="info-row"><span class="info-label">温度</span><span class="info-value" id="my-temp">37.2℃</span></div>
+                <div class="info-row"><span class="info-label">总部</span><span class="info-value"><span id="my-hp">30</span>/<span id="my-hpmax">30</span></span></div>
+                <div class="info-row"><span class="info-label">指挥点</span><span class="info-value"><span id="my-k">1</span>/<span id="my-kmax">1</span></span></div>
+                <div class="info-row"><span class="info-label">牌库</span><span class="info-value" id="my-deck-wrap"><span id="my-deck">55</span>/<span id="my-deckmax">55</span></span></div>
+                <div class="info-row"><span class="info-label">手牌</span><span class="info-value"><span id="my-hand-count">0</span>/10</span></div>
+                <div class="info-row"><span class="info-label">水</span><span class="info-value" style="font-size:12px;">储<span id="water-view">0</span> 杯<span id="beaker-view">0</span> 炮<span id="cannon-view">0</span>ml</span></div>
+            </div>
         </div>
-    </div>
-    <div class="enemy-area"><div class="enemy-hand" id="enemy-hand"></div><div style="color:#c7b48a;font-size:12px;">敌方指挥点：隐藏</div></div>
-    <div class="battle-grid" id="board"></div>
-    <svg id="arrow-layer"></svg>
-    <div class="forced-slot-wrap"><div class="slot-title">强制塞入槽(2格)</div><div class="forced-slots"><div class="slot-card" id="slot1">槽1</div><div class="slot-card" id="slot2">槽2</div></div></div>
-    <button class="btn-end" id="btn-end-turn">结束回合</button>
-    <div class="hand-wrap"><div class="hand-area" id="hand-area"></div></div>
-    <div class="ui-side-panel">
-        <div class="mode-tip" id="mode-tip">点击手牌→选择目标/位置。移动消耗1K。</div>
-        <div class="log" id="log"></div>
+        <div class="enemy-area"><div class="enemy-hand" id="enemy-hand"></div><div style="color:#c7b48a;font-size:12px;">敌方指挥点：隐藏</div></div>
+        <div class="battle-grid" id="board"></div>
+        <svg id="arrow-layer"></svg>
+        <div class="forced-slot-wrap"><div class="slot-title">强制塞入槽(2格)</div><div class="forced-slots"><div class="slot-card" id="slot1">槽1</div><div class="slot-card" id="slot2">槽2</div></div></div>
+        <button class="btn-end" id="btn-end-turn">结束回合</button>
+        <div class="hand-wrap"><div class="hand-area" id="hand-area"></div></div>
+        <div class="ui-side-panel">
+            <div class="mode-tip" id="mode-tip">点击手牌→选择目标/位置。移动消耗1K。</div>
+            <div class="log" id="log"></div>
+        </div>
     </div>
 </div>
 <div id="tooltip"></div>
@@ -1375,8 +1377,17 @@ window.addEventListener('unhandledrejection', function(e){
   bar.textContent = 'Promise 错误：' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
 });
 
-const SUPABASE_URL      = 'https://vdrlevvweeftldzhlovz.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkcmxldnZ3ZWVmdGxkemhsb3Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwMjE1MTIsImV4cCI6MjEwNjU5NzUxMn0.KcVDrmmE4uLr18pz58k9nmuNpqbprLPAS1EVmSxiVuo';
+const SUPABASE_URL      = 'https://mxqeqsvrnkkrqlpxxbez.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14cWVxc3ZybmtrcnFscHh4YmV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODEzNjQsImV4cCI6MjExMTk1NzM2NH0.4nvw-8VcCJQPYVlYXUT-tXo1N59dxLuJKv0C6DUlnlM';
+
+/* 桌面端对局画布等比缩放：保证整局在视口内完整显示 */
+function fitGameStage(){
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 840, 1);
+    document.documentElement.style.setProperty('--game-scale', String(Math.max(scale, 0.1)));
+}
+window.addEventListener('resize', fitGameStage, { passive: true });
+window.addEventListener('orientationchange', fitGameStage);
+fitGameStage();
 
 /* ============ 通用 Toast / 确认弹窗 ============ */
 function showToast(msg, type){
