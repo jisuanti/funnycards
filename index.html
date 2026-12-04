@@ -1344,7 +1344,7 @@ if (!window.supabase || !window.supabase.createClient) {
 </div>
 <div id="room-screen">
     <div class="room-box">
-        <div class="room-code-line"><span>房间码</span><b id="room-code">------</b><button class="lobby-btn" id="btn-room-copy">复制</button></div>
+        <div class="room-code-line"><span>房间码</span><b id="room-code">------</b><button class="lobby-btn" id="btn-room-copy">复制</button><button class="lobby-btn" id="btn-room-share">邀请链接</button></div>
         <div class="room-row"><span>房主</span><b id="room-host">房主</b></div>
         <div class="room-row"><span>客机</span><b id="room-guest">等待加入…</b></div>
         <div class="room-row"><span>状态</span><b id="room-status">等待中</b></div>
@@ -4283,6 +4283,15 @@ function bindAllEvents() {
         .catch(()=>setRoomMsg('房间码：' + code));
     } else setRoomMsg('房间码：' + code);
   });
+  safeOn("btn-room-share", "click", function(){
+    const code = net.roomCode || '';
+    if(!code) return;
+    const link = location.origin + location.pathname + '?room=' + encodeURIComponent(code);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(()=>setRoomMsg('邀请链接已复制：' + link, '#9cffb0'))
+        .catch(()=>setRoomMsg('邀请链接：' + link));
+    } else setRoomMsg('邀请链接：' + link);
+  });
   safeOn("btn-room-ready", "click", toggleReady);
   safeOn("btn-room-start", "click", hostStartGame);
   safeOn("btn-room-leave", "click", function(){
@@ -4348,6 +4357,16 @@ function bindAllEvents() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindAllEvents);
 else bindAllEvents();
 window.addEventListener('load', bindAllEvents);
+
+/* 通过邀请链接直接进入房间：?room=XXXXXX */
+function tryJoinFromUrl(){
+  const code = (new URLSearchParams(location.search).get('room') || '').trim().toUpperCase();
+  if(!code) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  openLobby().then(()=>joinRoom(code));
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tryJoinFromUrl);
+else tryJoinFromUrl();
 
 window.addEventListener('beforeunload', function(){
   if (net.inRoom && net.roomCode) {
