@@ -1606,7 +1606,13 @@ function getCardIconSVG(card) {
       <path d="M17 20 Q20 18 23 20"/>
     `);
   }
-  if (['water','beaker','airCannon','icePatch'].includes(id)) {
+  if (id === 'beaker') {
+    return wrapSVG(stroke, `
+      <path d="M15 7h10M16 7v11l-7 13a2 2 0 0 0 1.8 3h18.4a2 2 0 0 0 1.8-3l-7-13V7"/>
+      <path d="M12.5 26h15"/>
+    `);
+  }
+  if (['water','airCannon','icePatch'].includes(id)) {
     return wrapSVG(stroke, `
       <path d="M20 8 C14 18 12 22 12 26.5 A8 8 0 0 0 28 26.5 C28 22 26 18 20 8 Z"/>
       <path d="M15.5 26 Q20 23 24.5 26"/>
@@ -1833,6 +1839,7 @@ CardDB.beaker = { id:'beaker', name:'密封塞烧杯', cost:0, type:'spell', att
     desc:'储水900ml。满水可用', needTarget:true,
     onCast(x,y){
         const inBeaker = GS.beakerWater||0;
+        if(inBeaker <= 0){ logP('烧杯中没有水','red'); return false; }
         if(inBeaker >= 900){
             for(let dy=0;dy<2;dy++) for(let dx=0;dx<2;dx++){
                 const nx=x+dx, ny=y+dy;
@@ -2079,10 +2086,12 @@ function applyWaterCard(container){
         const stored = Math.min(space, amt), rest = amt - stored;
         GS.beakerWater = (GS.beakerWater||0) + stored;
         if(rest > 0) GS.playerWater = (GS.playerWater||0) + rest;
-        logP(`水：烧杯+${stored}ml`,'green');
+        if(stored > 0) logP(`水：烧杯+${stored}ml`,'green');
+        if(rest > 0) logP(`水：烧杯已满，${rest}ml转入储水`,'yellow');
     } else if(container === 'cannonWater'){
         const r = fillCannon(amt);
-        logP(`水：炮+${r.stored}ml`,'green');
+        if(r.stored > 0) logP(`水：炮+${r.stored}ml`,'green');
+        if(r.rest > 0) logP(`水：炮已满，${r.rest}ml转入储水`,'yellow');
     } else {
         GS.playerWater = (GS.playerWater||0) + amt;
         logP(`水：储水+${amt}ml`,'green');
@@ -2367,9 +2376,9 @@ function renderHand(){
         const type = document.createElement("div"); type.className="card-type";
         type.innerText = card.attribute + "·" + (card.type==="unit"?"单位":"法术"); el.appendChild(type);
         if(card.volatile){ const v = document.createElement("div"); v.className="card-vol"; v.innerHTML = getUiIconSVG('volatile') + `<span>${card.volatile}</span>`; v.title = `挥发性：剩余${card.volatile}回合`; el.appendChild(v); }
-        if(card.id === 'beaker'){ const w = document.createElement("div"); w.className="card-water"; w.innerHTML = getUiIconSVG('water') + `<span>${GS.beakerWater||0}</span>`; el.appendChild(w); }
+        if(card.id === 'beaker' && (GS.beakerWater||0) > 0){ const w = document.createElement("div"); w.className="card-water"; w.innerHTML = getUiIconSVG('water') + `<span>${GS.beakerWater||0}</span>`; el.appendChild(w); }
         if(card.id === 'airCannon'){
-            const w = document.createElement("div"); w.className="card-water"; w.innerHTML = getUiIconSVG('water') + `<span>${GS.cannonWater||0}</span>`; el.appendChild(w);
+            if((GS.cannonWater||0) > 0){ const w = document.createElement("div"); w.className="card-water"; w.innerHTML = getUiIconSVG('water') + `<span>${GS.cannonWater||0}</span>`; el.appendChild(w); }
             const d = document.createElement("div"); d.className = "card-discard"; d.innerHTML = getUiIconSVG('discard');
             d.title = '主动丢弃：获得3点指挥点';
             d.setAttribute('aria-label', '主动丢弃空气内能炮');
@@ -2781,7 +2790,8 @@ function loadBeakerIntoCannon(){
     const stored = Math.min(space, bw), rest = bw - stored;
     GS.cannonWater = (GS.cannonWater||0) + stored;
     GS.beakerWater = rest;
-    logP(`空气内能炮+${stored}ml`,'green');
+    if(stored > 0) logP(`空气内能炮+${stored}ml`,'green');
+    else logP('空气内能炮已满，烧杯中的水未转移','yellow');
     renderHand(); renderBoard(); syncState();
 }
 function openWaterCardChoice(idx){
@@ -2795,8 +2805,8 @@ function openWaterCardChoice(idx){
         { icon:'water', label:'直接打出', desc:`储水+300ml（当前${GS.playerWater||0}ml），友方全体+3`, run:()=>{ const i = cardIndex(waterCard); if(i>=0) beginCardUse(i); } }
     ];
     if(beakerCard) opts.push({ icon:'combine', label:'合成空气内能炮', desc:`消耗【水】+【密封塞烧杯】`, run:()=>{ const i = cardIndex(waterCard); if(i>=0) tryCombineWaterBeaker(i, beakerCard); } });
-    if(beakerCard) opts.push({ icon:'beaker', label:'灌入烧杯', desc:`烧杯+300ml（当前${bw}ml）`, run:()=>{ const i = cardIndex(waterCard); if(i>=0) playWaterInto(i,'beakerWater'); } });
-    if(hasCannon) opts.push({ icon:'cannon', label:'装填炮', desc:`炮+300ml（当前${cw}ml）`, run:()=>{ const i = cardIndex(waterCard); if(i>=0) playWaterInto(i,'cannonWater'); } });
+    if(beakerCard) opts.push({ icon:'beaker', label:'灌入烧杯', desc: bw>=900 ? `烧杯已满，300ml转储水` : `烧杯+300ml（当前${bw}ml）`, run:()=>{ const i = cardIndex(waterCard); if(i>=0) playWaterInto(i,'beakerWater'); } });
+    if(hasCannon) opts.push({ icon:'cannon', label:'装填炮', desc: cw>=900 ? `炮已满，300ml转储水` : `炮+300ml（当前${cw}ml）`, run:()=>{ const i = cardIndex(waterCard); if(i>=0) playWaterInto(i,'cannonWater'); } });
     showChoice('【水】的用法', '水卡被消耗：+300ml水 且 友方全体+3', opts);
 }
 function openBeakerCardChoice(idx){
@@ -2807,12 +2817,13 @@ function openBeakerCardChoice(idx){
     const bw = GS.beakerWater||0;
     const reserve = GS.playerWater||0;
     const cardIndex = card=>GS.playerHand.indexOf(card);
-    if(!waterCard && !hasCannon && reserve <= 0){ beginCardUse(idx); return; }
-    const opts = [ { icon:'beaker', label:'单独使用', desc:`杯内${bw}/900ml`, run:()=>{ const i = cardIndex(beakerCard); if(i>=0) beginCardUse(i); } } ];
+    const opts = [];
+    if(bw > 0) opts.push({ icon:'beaker', label:'单独使用', desc:`杯内${bw}/900ml`, run:()=>{ const i = cardIndex(beakerCard); if(i>=0) beginCardUse(i); } });
     if(waterCard) opts.push({ icon:'combine', label:'合成空气内能炮', desc:`消耗【水】+【密封塞烧杯】`, run:()=>{ const i = cardIndex(beakerCard); if(i>=0) tryCombineWaterBeaker(i, waterCard); } });
     if(reserve > 0) opts.push({ icon:'beaker', label:'储水灌入烧杯', desc:`最多${Math.min(900-bw, reserve)}ml`, run:()=>pourReserveIntoBeaker() });
     if(waterCard) opts.push({ icon:'water', label:'用水卡灌水', desc:`烧杯+300ml`, run:()=>{ const i = cardIndex(waterCard); if(i>=0) playWaterInto(i,'beakerWater'); } });
     if(hasCannon && bw > 0) opts.push({ icon:'cannon', label:'把水装入炮', desc:`装不下的留在烧杯`, run:()=>loadBeakerIntoCannon() });
+    if(!opts.length){ logP('烧杯中没有水','red'); renderHand(); return; }
     showChoice('【密封塞烧杯】的用法', `杯中水：${bw}/900ml`, opts);
 }
 function openCannonDiscardChoice(){
@@ -4026,11 +4037,12 @@ function openGuestWaterChoice(idx){
     if(!waterCard || waterCard.id !== 'water') return;
     const beakerIdx = GS.playerHand.findIndex(c=>c.id==='beaker');
     const hasCannon = GS.playerHand.some(c=>c.id==='airCannon');
+    const bw = GS.beakerWater||0, cw = GS.cannonWater||0;
     const validCard = (i,id)=>!!(GS.playerHand[i] && GS.playerHand[i].id === id);
     const opts = [ { icon:'water', label:'直接打出', desc:'储水+300ml，友方全体+3', run:()=>{ if(validCard(idx,'water')) sendAction({type:'guestOp', fn:'beginCardUse', args:[idx]}); } } ];
     if(beakerIdx >= 0) opts.push({ icon:'combine', label:'合成空气内能炮', desc:'消耗【水】+【密封塞烧杯】', run:()=>{ if(validCard(idx,'water') && validCard(beakerIdx,'beaker')) sendAction({type:'guestOp', fn:'tryCombineWaterBeaker', args:[idx,null,beakerIdx]}); } });
-    if(beakerIdx >= 0) opts.push({ icon:'beaker', label:'灌入烧杯', desc:'烧杯+300ml', run:()=>{ if(validCard(idx,'water')) sendAction({type:'guestOp', fn:'playWaterInto', args:[idx, 'beakerWater']}); } });
-    if(hasCannon) opts.push({ icon:'cannon', label:'装填炮', desc:'炮+300ml', run:()=>{ if(validCard(idx,'water')) sendAction({type:'guestOp', fn:'playWaterInto', args:[idx, 'cannonWater']}); } });
+    if(beakerIdx >= 0) opts.push({ icon:'beaker', label:'灌入烧杯', desc: bw>=900 ? '烧杯已满，300ml转储水' : `烧杯+300ml（当前${bw}ml）`, run:()=>{ if(validCard(idx,'water')) sendAction({type:'guestOp', fn:'playWaterInto', args:[idx, 'beakerWater']}); } });
+    if(hasCannon) opts.push({ icon:'cannon', label:'装填炮', desc: cw>=900 ? '炮已满，300ml转储水' : `炮+300ml（当前${cw}ml）`, run:()=>{ if(validCard(idx,'water')) sendAction({type:'guestOp', fn:'playWaterInto', args:[idx, 'cannonWater']}); } });
     showChoice('【水】的用法', '选择用法', opts);
 }
 function openGuestBeakerChoice(idx){
@@ -4038,12 +4050,15 @@ function openGuestBeakerChoice(idx){
     if(!beakerCard || beakerCard.id !== 'beaker') return;
     const waterIdx = GS.playerHand.findIndex(c=>c.id==='water');
     const hasCannon = GS.playerHand.some(c=>c.id==='airCannon');
+    const bw = GS.beakerWater||0;
     const validCard = (i,id)=>!!(GS.playerHand[i] && GS.playerHand[i].id === id);
-    const opts = [ { icon:'beaker', label:'单独使用', desc:'满900ml可用水域', run:()=>{ if(validCard(idx,'beaker')) beginGuestCardUse(idx); } } ];
+    const opts = [];
+    if(bw > 0) opts.push({ icon:'beaker', label:'单独使用', desc:`杯内${bw}/900ml`, run:()=>{ if(validCard(idx,'beaker')) beginGuestCardUse(idx); } });
     if(waterIdx >= 0) opts.push({ icon:'combine', label:'合成空气内能炮', desc:'消耗【水】+【密封塞烧杯】', run:()=>{ if(validCard(idx,'beaker') && validCard(waterIdx,'water')) sendAction({type:'guestOp', fn:'tryCombineWaterBeaker', args:[idx,null,waterIdx]}); } });
     if(waterIdx >= 0) opts.push({ icon:'water', label:'用水卡灌水', desc:'烧杯+300ml', run:()=>{ if(validCard(waterIdx,'water')) sendAction({type:'guestOp', fn:'playWaterInto', args:[waterIdx, 'beakerWater']}); } });
-    if(hasCannon) opts.push({ icon:'cannon', label:'把水装入炮', desc:'装不下的留在烧杯', run:()=>sendAction({type:'guestOp', fn:'loadBeakerIntoCannon', args:[]}) });
-    showChoice('【密封塞烧杯】的用法', '选择用法', opts);
+    if(hasCannon && bw > 0) opts.push({ icon:'cannon', label:'把水装入炮', desc:'装不下的留在烧杯', run:()=>sendAction({type:'guestOp', fn:'loadBeakerIntoCannon', args:[]}) });
+    if(!opts.length){ logP('烧杯中没有水','red'); return; }
+    showChoice('【密封塞烧杯】的用法', `杯中水：${bw}/900ml`, opts);
 }
 function guestCellClick(x,y){
     if(!GS.isPlayerTurn || GS.gameOver) return;
