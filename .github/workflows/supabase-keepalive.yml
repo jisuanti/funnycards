@@ -1,0 +1,19 @@
+name: Supabase Keepalive
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 保活请求
+        run: |
+          set +e
+          ping() {
+            code=$(curl -sS -m 20 -o /dev/null -w "%{http_code}" -H "apikey: $2" "https://$1.supabase.co/auth/v1/health")
+            echo "$1 -> $code"
+          }
+          ping opzllintslozjchwjcjn eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wemxsaW50c2xvempjaHdqY2puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NjQxNzksImV4cCI6MjEwOTA0MDE3OX0.jrPeGJqWj2oN4hiqjNoSfEsY-U2g06SSEOwmdK6PbAg
+          ping gbktpjnitqpwomcprrol eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdia3Rwam5pdHFwd29tY3Bycm9sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0MTk2NDIsImV4cCI6MjA5ODk5NTY0Mn0.TIp9NAdDRZrI16Jq_no7Ga9EpX7ooc6b5Ck7r-sNqww
+          ping mxqeqsvrnkkrqlpxxbez eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14cWVxc3ZybmtrcnFscHh4YmV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODEzNjQsImV4cCI6MjExMTk1NzM2NH0.4nvw-8VcCJQPYVlYXUT-tXo1N59dxLuJKv0C6DUlnlM
